@@ -13,7 +13,8 @@
     NP: "m1-nueva-perm", NA: "m1-nuevas", RA: "m1-renovaciones", RepA: "m1-rep-3", D3: "m1-digitales-verde",
     DNP: "m1-digitales-lila", P: "m1-permisos", RepP: "m1-rep-permiso", RepPerm: "m1-rep-perm", RepNP: "m1-rep-nueva-perm"
   };
-  const FOLIO_CAMPO = { verde1: "f-ini-verde", verde2: "f-ini-verde-2", morada1: "f-ini-lila", morada2: "f-ini-lila-2" };
+  // Folios iniciales: se escriben a mano en este corte y NO se guardan en la base de datos
+  const NO_GUARDAR = new Set(["f-ini-verde", "f-ini-verde-2", "f-ini-lila", "f-ini-lila-2"]);
 
   const $id = id => document.getElementById(id);
   const allInputs = [...document.querySelectorAll("input, textarea")];
@@ -25,7 +26,7 @@
   const aflH = [...document.querySelectorAll(".m1-aflu-h")], aflM = [...document.querySelectorAll(".m1-aflu-m")];
   const AUTO = new Set([
     ...aflH, ...aflM,
-    ...Object.values(TRAMITE_CAMPO).map($id), ...Object.values(FOLIO_CAMPO).map($id),
+    ...Object.values(TRAMITE_CAMPO).map($id),
     $id("m1-lilas-canc"), $id("m1-verdes-canc"), $id("m1-lilas-canc-folios"), $id("m1-verdes-canc-folios"),
     $id("m4-citas-reg"), $id("m4-citas-atendidas"), $id("m4-citas-saf")
   ].filter(Boolean));
@@ -60,8 +61,6 @@
     });
     for (const [c, id] of Object.entries(TRAMITE_CAMPO)) changed = setIf($id(id), marks.filter(x => x.tr === c).length || "") || changed;
 
-    const fol = day.folios || {};
-    for (const [k, id] of Object.entries(FOLIO_CAMPO)) changed = setIf($id(id), (fol[k] || {}).v || "") || changed;
 
     const canc = Object.entries(day.canc || {}).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, c]) => c);
     const lis = color => canc.filter(c => c.color === color).map(c => c.folio).sort((a, b) => Number(a) - Number(b));
@@ -80,7 +79,7 @@
     const fin = day.final || {};
     for (const [k, val] of Object.entries(fin)) {
       const el = elOf(k);
-      if (!el || AUTO.has(el) || document.activeElement === el) continue;
+      if (!el || AUTO.has(el) || NO_GUARDAR.has(k) || document.activeElement === el) continue;
       changed = setIf(el, val) || changed;
     }
 
@@ -98,6 +97,7 @@
     const el = e.target;
     if (!el.matches || !el.matches("input, textarea") || AUTO.has(el) || el.readOnly) return;
     const k = keyOf(el);
+    if (NO_GUARDAR.has(k)) return;                // folios iniciales: solo en pantalla
     clearTimeout(timers[k]);
     timers[k] = setTimeout(() => store.set(FECHA, `final/${k}`, el.value === "" ? null : el.value), 400);
   };

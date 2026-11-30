@@ -199,8 +199,8 @@
 <header>
   <div class="brand">Captura · Licencias<small id="fechaTxt"></small></div>
   <div class="hr">
-    <button class="chip" data-role="V1">Itzel</button>
-    <button class="chip" data-role="V2">Luis</button>
+    <button class="chip" data-role="V1">Ventanilla 1</button>
+    <button class="chip" data-role="V2">Ventanilla 2</button>
     <button class="chip" data-role="OF">Oficial</button>
     <button class="chip proy" id="bProy">📈 Proyección</button>
     <button class="btn-corte" id="bCorte">Mostrar Corte Final</button>
@@ -248,21 +248,7 @@
       <div class="grid-wrap" id="gWrap"><table class="grid" id="grid"></table></div>
     </div>
 
-    <div class="two">
-      <div class="card">
-        <h2>Folios iniciales <small>Al aceptar, el folio queda bloqueado</small></h2>
-        <div class="fol">
-          <div class="fbox verde"><h4>Micas verdes</h4>
-            <div class="frow"><label>Serie 1</label><input class="in" data-fol="verde1" inputmode="numeric"><button class="mini ok" data-ok="verde1">Aceptar</button></div>
-            <div class="frow"><label>Serie 2</label><input class="in" data-fol="verde2" inputmode="numeric"><button class="mini ok" data-ok="verde2">Aceptar</button></div>
-          </div>
-          <div class="fbox morada"><h4>Micas moradas (lilas)</h4>
-            <div class="frow"><label>Serie 1</label><input class="in" data-fol="morada1" inputmode="numeric"><button class="mini ok" data-ok="morada1">Aceptar</button></div>
-            <div class="frow"><label>Serie 2</label><input class="in" data-fol="morada2" inputmode="numeric"><button class="mini ok" data-ok="morada2">Aceptar</button></div>
-          </div>
-        </div>
-        <div class="msg" id="folMsg"></div>
-      </div>
+    <div>
 
       <div class="card">
         <h2>Mica cancelada <small>Se anota el folio en el momento</small></h2>
@@ -668,8 +654,6 @@ function renderProy(all, canc) {
   if (Math.abs(conCita - llegadas) >= 5) A.push(["warn", `Las ventanillas marcaron ${conCita} licencias con cita y la Oficial ${llegadas} citas que llegaron. Una diferencia grande puede ser una marca HC/MC equivocada o citas que no se marcaron al llegar.`]);
   const nCanc = canc.length;
   if (all.length >= 20 && nCanc / (all.length + nCanc) > 0.03) A.push(["warn", `Van ${nCanc} micas canceladas (${Math.round(nCanc / (all.length + nCanc) * 100)} %). Vale la pena revisar la impresora o el chip.`]);
-  const fol = DAY.folios || {};
-  if (!d.antes && !(fol.verde1 && fol.verde1.v) && !(fol.morada1 && fol.morada1.v)) A.push(["warn", "Faltan los folios iniciales de las micas (verdes y moradas)."]);
   for (const r of REPORTES) if (estadoReporte(r) === "vencido") A.push(["warn", `El reporte de las ${r.label} no se marcó como enviado.`]);
   if (!A.length) A.push(["ok", "Todo en orden por ahora."]);
   $("#pAlerts").innerHTML = A.map(([c, t]) => `<div class="al ${c}"><span>${c === "bad" ? "⛔" : c === "warn" ? "⚠️" : c === "ok" ? "✅" : "ℹ️"}</span><span>${t}</span></div>`).join("");
@@ -789,14 +773,6 @@ function renderVent(all, canc) {
   }
   $("#grid").innerHTML = html;
 
-  // Folios iniciales
-  const f = DAY.folios || {};
-  $$("[data-fol]").forEach(i => {
-    const k = i.dataset.fol, v = f[k];
-    const btn = $(`[data-ok="${k}"]`);
-    if (v && v.v) { i.value = v.v; i.disabled = true; btn.textContent = "🔒 Corregir"; btn.className = "mini"; btn.title = `Aceptado por ${ROLES[v.por] || ""} a las ${hhmm(v.t)}`; }
-    else { if (i.disabled) i.value = ""; i.disabled = false; if (btn.dataset.c !== "1") { btn.textContent = "Aceptar"; btn.className = "mini ok"; } }
-  });
 
   // Canceladas
   $$(".seg button").forEach(b => b.classList.toggle("sel", b.dataset.color === cColor));
@@ -1019,18 +995,6 @@ $("#grid").addEventListener("click", e => {
   if (m && m.p) confirmRemove(h, s, m); else openSheet(h, s);
 });
 
-/* ---------- folios iniciales ---------- */
-$$("[data-ok]").forEach(b => b.onclick = async () => {
-  const k = b.dataset.ok, i = $(`[data-fol="${k}"]`), cur = (DAY.folios || {})[k];
-  if (cur && cur.v) { // corregir: doble toque
-    if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "¿Corregir? Toca otra vez"; setTimeout(() => { b.dataset.c = ""; render(); }, 4000); return; }
-    b.dataset.c = ""; await store.set(FECHA, `folios/${k}`, null); i.focus(); return;
-  }
-  const v = num(i.value);
-  if (!v) { msg("#folMsg", "Escribe el folio antes de aceptar.", "bad"); return; }
-  await store.set(FECHA, `folios/${k}`, { v: String(v), por: role, t: Date.now() });
-  msg("#folMsg", `Folio ${v} aceptado y bloqueado.`, "ok");
-});
 
 /* ---------- micas canceladas ---------- */
 $$(".seg button").forEach(b => b.onclick = () => { cColor = b.dataset.color; render(); });
@@ -1040,9 +1004,7 @@ $("#bCanc").onclick = async () => {
   if (!folio) return msg("#cMsg", "Escribe el folio de la mica cancelada.", "bad");
   const canc = Object.values(DAY.canc || {});
   if (canc.some(c => c.color === cColor && num(c.folio) === folio)) return msg("#cMsg", `El folio ${folio} ya está registrado.`, "bad");
-  const f = DAY.folios || {};
-  const inis = [1, 2].map(n => num((f[cColor + n] || {}).v)).filter(Boolean);
-  const aviso = inis.length && !inis.some(i => folio >= i) ? " Ojo: es menor que el folio inicial de esa mica." : "";
+  const aviso = "";
   await store.push(FECHA, "canc", { color: cColor, folio: String(folio), por: role, t: Date.now() });
   $("#cFolio").value = "";
   msg("#cMsg", `Cancelada registrada: ${cColor} ${folio}.${aviso}`, aviso ? "bad" : "ok");
