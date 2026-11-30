@@ -199,8 +199,8 @@
 <header>
   <div class="brand">Captura · Licencias<small id="fechaTxt"></small></div>
   <div class="hr">
-    <button class="chip" data-role="V1">Ventanilla 1</button>
-    <button class="chip" data-role="V2">Ventanilla 2</button>
+    <button class="chip" data-role="V1">Luis</button>
+    <button class="chip" data-role="V2">Itzel</button>
     <button class="chip" data-role="OF">Oficial</button>
     <button class="chip proy" id="bProy">📈 Proyección</button>
     <button class="btn-corte" id="bCorte">Mostrar Corte Final</button>
@@ -392,7 +392,7 @@ const TR = Object.fromEntries(TRAMITES.map(t => [t.c, t]));
 const PERSONAS = [["HC", "Hombre con cita"], ["HS", "Hombre sin cita"], ["MC", "Mujer con cita"], ["MS", "Mujer sin cita"]];
 const HORAS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; // mismas horas que el Módulo 1
 const CASILLAS = 12;
-const ROLES = { V1: "Ventanilla 1", V2: "Ventanilla 2", OF: "Oficial" };
+const ROLES = { V1: "Luis", V2: "Itzel", OF: "Oficial" };
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const num = v => { const n = parseInt(String(v ?? "").replace(/\D/g, ""), 10); return Number.isFinite(n) ? n : 0; };
