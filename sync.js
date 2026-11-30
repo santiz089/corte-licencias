@@ -56,9 +56,15 @@
   /* ---------- Firebase ---------- */
   async function firebaseStore() {
     const V = "10.12.2";
-    const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-    const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
-    const { getDatabase, ref, onValue, push, set, remove } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+    const [
+      { initializeApp },
+      { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut },
+      { getDatabase, ref, onValue, push, set, remove }
+    ] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`)
+    ]);
     const app = initializeApp(cfg), auth = getAuth(app), db = getDatabase(app);
     const p = (date, path) => `modulos/${MODULO}/dias/${date}${path ? "/" + path : ""}`;
     const api = {

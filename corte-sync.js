@@ -22,7 +22,6 @@
   const elOf = key => key.startsWith("n") && /^n\d+$/.test(key) ? allInputs[+key.slice(1)] : $id(key);
 
   // Campos que llena la captura
-  const autoEls = new Map(); // elemento -> valor
   const aflH = [...document.querySelectorAll(".m1-aflu-h")], aflM = [...document.querySelectorAll(".m1-aflu-m")];
   const AUTO = new Set([
     ...aflH, ...aflM,

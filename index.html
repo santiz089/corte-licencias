@@ -4,13 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Captura · Licencias Félix Cuevas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0b0d12; --panel:#141822; --panel2:#1b2030; --line:rgba(255,255,255,.1); --ink:#f6f8fc; --muted:rgba(246,248,252,.62); --dim:rgba(246,248,252,.35);
     --neon:#2be4f2; --warm:#ff3d70; --verde:#17e8a4; --morada:#ac82ff; --yellow:#ffc22e;
-    --font-d:'Outfit',sans-serif; --font-b:'Plus Jakarta Sans',system-ui,sans-serif;
+    --font-d:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --font-b:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:var(--font-b);background:radial-gradient(ellipse 900px 600px at 10% -10%,rgba(43,228,242,.08),transparent 60%),radial-gradient(ellipse 900px 700px at 100% 110%,rgba(172,130,255,.1),transparent 60%),var(--bg);color:var(--ink);min-height:100vh;font-size:15px}
@@ -25,9 +24,16 @@
   .conn{font-size:12.5px;color:var(--muted)} .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:5px}
   .dot.on{background:var(--verde)} .dot.off{background:var(--warm)}
   main{max-width:1240px;margin:0 auto;padding:14px 16px 60px;display:grid;gap:14px}
+  main>*,.card,.two>*{min-width:0}
   .card{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:16px;padding:14px}
   .card h2{font-family:var(--font-d);font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .card h2 small{font-family:var(--font-b);font-weight:500;color:var(--muted);font-size:12.5px}
+  details.card summary{list-style:none;cursor:pointer;font-family:var(--font-d);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  details.card summary::-webkit-details-marker{display:none}
+  details.card summary small{font-family:var(--font-b);font-weight:500;color:var(--muted);font-size:12.5px}
+  details.card[open] summary{margin-bottom:12px}
+  .btn-next{background:linear-gradient(135deg,var(--neon),#5ff0ff);color:#081018;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:15px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(43,228,242,.2)}
+  .btn-next:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
   .banner{padding:10px 14px;border-radius:12px;font-size:14px;background:rgba(255,194,46,.12);border:1px solid rgba(255,194,46,.45);color:var(--yellow)}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
   .stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -80,8 +86,8 @@
   .opts{display:grid;gap:8px}
   .opts.p4{grid-template-columns:repeat(4,1fr)}
   .opts.t5{grid-template-columns:repeat(5,1fr)}
-  @media(max-width:520px){.opts.t5{grid-template-columns:repeat(3,1fr)}}
-  .op{border:1.5px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:12px 6px;text-align:center}
+  @media(max-width:520px){.opts.p4{grid-template-columns:repeat(2,1fr)}.opts.t5{grid-template-columns:repeat(3,1fr)}}
+  .op{border:1.5px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:12px 6px;min-height:54px;text-align:center}
   .op b{display:block;font-family:var(--font-d);font-size:19px}
   .op span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
   .op.sel{background:var(--ink);color:#0b0d12;border-color:var(--ink)} .op.sel span{color:#333}
@@ -94,26 +100,22 @@
   .b.pri{background:var(--neon);border-color:var(--neon);color:#081018}
   .hint{font-size:13px;color:var(--warm);min-height:18px;margin-top:8px}
 
-  /* ----- Folios y canceladas ----- */
+  /* ----- Canceladas e inputs ----- */
   .two{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:860px){.two{grid-template-columns:1fr}}
-  .fol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fbox{border-radius:12px;padding:10px;border:1px solid}
-  .fbox.verde{border-color:rgba(23,232,164,.45);background:rgba(23,232,164,.07)} .fbox.morada{border-color:rgba(172,130,255,.5);background:rgba(172,130,255,.08)}
-  .fbox h4{font-size:13px;margin-bottom:6px}
-  .frow{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+  .frow{display:flex;gap:8px 10px;align-items:center;margin:6px 0;flex-wrap:wrap}
+  .frow.ofi-citas{gap:8px 14px}
   .frow label{font-size:12.5px;color:var(--muted);width:62px}
-  input.in{background:rgba(0,0,0,.35);border:1px solid var(--line);color:#fff;border-radius:8px;padding:8px;font:inherit;font-family:ui-monospace,Menlo,monospace;width:130px}
-  input.in:disabled{opacity:.9;border-color:transparent;background:rgba(0,0,0,.2)}
-  .mini{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700}
+  input.in{background:rgba(0,0,0,.35);border:1px solid var(--line);color:#fff;border-radius:8px;padding:8px;font:inherit;font-size:16px;font-family:ui-monospace,Menlo,monospace;width:130px}
+  .mini{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:8px;padding:8px 12px;min-height:38px;font-size:13px;font-weight:700}
   .mini.ok{border-color:var(--verde);color:var(--verde)} .mini.warn{border-color:var(--warm);color:var(--warm)}
   .mini.yel{border-color:rgba(255,194,46,.6);color:var(--yellow)}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .seg button{border:0;background:transparent;padding:9px 14px;font-weight:700}
+  .seg button{border:0;background:transparent;padding:9px 14px;min-height:40px;font-weight:700}
   .seg button.sel.verde{background:var(--verde);color:#062016} .seg button.sel.morada{background:var(--morada);color:#160a2e}
   .list{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
   .tag{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:5px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace;border:1px solid}
   .tag.verde{border-color:rgba(23,232,164,.6);color:var(--verde)} .tag.morada{border-color:rgba(172,130,255,.65);color:var(--morada)}
-  .tag button{border:0;background:transparent;color:inherit;font-weight:800;opacity:.75}
+  .tag button{border:0;background:transparent;color:inherit;font-weight:800;opacity:.75;padding:4px 6px;margin-right:-4px;font-size:14px}
   .msg{font-size:13px;color:var(--muted);min-height:18px;margin-top:6px} .msg.bad{color:var(--warm)} .msg.ok{color:var(--verde)}
 
   /* ----- Oficial ----- */
@@ -158,7 +160,7 @@
   .pk .stat.hero{border-color:rgba(43,228,242,.6);background:rgba(43,228,242,.08)} .pk .stat.hero .v{color:var(--neon)}
   .chart-wrap{position:relative;width:100%}
   .chart-wrap svg{width:100%;height:auto;display:block}
-  .ptip{position:absolute;pointer-events:none;background:rgba(10,12,18,.96);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:600;white-space:nowrap;transform:translate(-50%,-115%);display:none;z-index:5}
+  .ptip{position:fixed;pointer-events:none;background:rgba(10,12,18,.96);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:600;max-width:calc(100vw - 24px);transform:translate(-50%,-115%);display:none;z-index:60}
   .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:6px}
   .leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
   .calc{width:100%;border-collapse:collapse;font-size:14px}
@@ -177,18 +179,19 @@
   /* ----- Ajustes para celular ----- */
   @media(max-width:760px){
     header{position:static;padding:10px 12px;gap:8px}
-    .chip{padding:7px 12px;font-size:13.5px}
-    .btn-corte{padding:8px 12px;font-size:13.5px}
+    .hr{gap:6px}
+    .chip{padding:7px 11px;min-height:38px;font-size:13.5px}
+    .btn-corte{padding:8px 12px;min-height:38px;font-size:13.5px}
+    .mini{min-height:42px;padding:9px 12px}
     main{padding:12px 10px 60px;gap:12px}
     .card{padding:12px}
     .aviso{top:8px;padding:10px 12px;font-size:13.5px}
   }
   @media(max-width:640px){
-    #vProy,#vProy .card,#vProy .two>*{min-width:0}
     #pChartWrap,#pBarsWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
     #pChart svg{min-width:680px} #pBars svg{min-width:420px}
-    .fol{grid-template-columns:1fr}
     .frow input.in{flex:1;min-width:110px;width:auto}
+    .btn-next{width:100%}
     .turnos-bar{gap:10px}
     .turnos-nums{gap:14px}
     .t-pill .v{font-size:24px}
@@ -244,22 +247,20 @@
     </div>
 
     <div class="card">
-      <h2><span id="gTitle">Mis licencias por hora</span><small>Toca la casilla marcada en azul cuando la persona pase a foto.</small></h2>
+      <h2><span id="gTitle">Mis licencias por hora</span><small>Toca el botón o una casilla azul al pasar a foto.</small></h2>
+      <div style="margin-bottom:10px"><button class="btn-next" id="bNextLic">+ Registrar siguiente licencia</button></div>
       <div class="grid-wrap" id="gWrap"><table class="grid" id="grid"></table></div>
     </div>
 
-    <div>
-
-      <div class="card">
-        <h2>Mica cancelada <small>Se anota el folio en el momento</small></h2>
-        <div class="frow">
-          <div class="seg"><button data-color="verde" class="verde">Verde</button><button data-color="morada" class="morada">Morada</button></div>
-          <input class="in" id="cFolio" inputmode="numeric" placeholder="Folio">
-          <button class="mini warn" id="bCanc">Registrar</button>
-        </div>
-        <div class="msg" id="cMsg"></div>
-        <div class="list" id="cList"></div>
+    <div class="card">
+      <h2>Mica cancelada <small>Se anota el folio en el momento</small></h2>
+      <div class="frow">
+        <div class="seg"><button data-color="verde" class="verde">Verde</button><button data-color="morada" class="morada">Morada</button></div>
+        <input class="in" id="cFolio" inputmode="numeric" placeholder="Folio">
+        <button class="mini warn" id="bCanc">Registrar</button>
       </div>
+      <div class="msg" id="cMsg"></div>
+      <div class="list" id="cList"></div>
     </div>
   </section>
 
@@ -279,8 +280,8 @@
 
     <div class="card">
       <h2>Citas registradas del día <small>Captúrelas en la mañana</small></h2>
-      <div class="frow"><label style="width:auto">SEMOVI</label><input class="in" id="regSemovi" inputmode="numeric" style="width:90px">
-        <label style="width:auto;margin-left:14px">Finanzas</label><input class="in" id="regSaf" inputmode="numeric" style="width:90px"></div>
+      <div class="frow ofi-citas"><label style="width:auto">SEMOVI</label><input class="in" id="regSemovi" inputmode="numeric" style="width:90px">
+        <label style="width:auto">Finanzas</label><input class="in" id="regSaf" inputmode="numeric" style="width:90px"></div>
     </div>
     <div class="card">
       <h2>Citas que llegaron <small>Un toque por cada persona con cita</small></h2>
@@ -311,7 +312,7 @@
 
     <div class="card">
       <h2><span>Licencias acumuladas y proyección</span><button class="mini" id="bPng">⬇ Descargar gráfica (PNG)</button></h2>
-      <div class="chart-wrap" id="pChartWrap"><div id="pChart"></div><div class="ptip" id="pTip"></div></div>
+      <div class="chart-wrap" id="pChartWrap"><div id="pChart"></div></div>
       <div class="leg">
         <span><i style="border-color:#2be4f2"></i>Real</span>
         <span><i style="border-color:#ff3d70;border-top-style:dashed"></i>Proyección al ritmo actual</span>
@@ -354,20 +355,21 @@
     <div class="msg">Nueva permanente = NP + Rep. NP · Digitales a físicas = Digital NP (DNP) · Otras = todas las micas verdes (incluye Digital 3 años).</div>
   </section>
 
-  <!-- ================= RESUMEN (todos) ================= -->
-  <section class="card hidden" id="vRes">
-    <h2>Resumen del día <small>Así se llenará el Corte Final</small></h2>
+  <!-- ================= RESUMEN (todos, bajo demanda) ================= -->
+  <details class="card hidden" id="vRes">
+    <summary><span>Resumen del día</span><small>Toca para ver el desglose del Corte Final ▾</small></summary>
     <div class="two">
       <div class="grid-wrap"><table class="res" id="resHoras"></table></div>
       <div class="grid-wrap"><table class="res" id="resTram"></table></div>
     </div>
-  </section>
+  </details>
 </main>
 
 <!-- Panel para marcar -->
 <div class="sheet-bg hidden" id="sheetBg">
   <div class="sheet" id="sheet"></div>
 </div>
+<div class="ptip" id="pTip"></div>
 
 <script src="config.js"></script>
 <script src="sync.js"></script>
@@ -681,18 +683,34 @@ $("#bProy").onclick = () => setView(VIEW === "proy" ? "captura" : "proy");
 $("#bVolver").onclick = () => setView("captura");
 $("#pMeta").onchange = e => store.set(FECHA, "proy/meta", num(e.target.value) || null);
 $("#pFila").onchange = e => store.set(FECHA, "proy/fila", e.target.value === "" ? null : { v: num(e.target.value), t: Date.now(), por: role || "" });
-// Tooltip sobre puntos y barras
+// Tooltip sobre puntos y barras (mouse y toque en celular)
+const tip = $("#pTip");
+function showTip(el, x, y) {
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const pad = 12, hw = tip.offsetWidth / 2;
+  const clampedX = Math.min(Math.max(x, pad + hw), window.innerWidth - pad - hw);
+  tip.style.left = clampedX + "px";
+  tip.style.top = Math.max(40, y) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
 ["#pChartWrap", "#pBarsWrap"].forEach(sel => {
-  const wrap = $(sel), tip = $("#pTip");
+  const wrap = $(sel);
   wrap.addEventListener("mousemove", e => {
     const el = e.target.closest("[data-tip]");
-    if (!el) { tip.style.display = "none"; return; }
-    const r = $("#pChartWrap").getBoundingClientRect();
-    tip.textContent = el.getAttribute("data-tip");
-    tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px"; tip.style.display = "block";
+    if (!el) return hideTip();
+    showTip(el, e.clientX, e.clientY);
   });
-  wrap.addEventListener("mouseleave", () => tip.style.display = "none");
+  wrap.addEventListener("click", e => {
+    const el = e.target.closest("[data-tip]");
+    if (!el) return hideTip();
+    const r = el.getBoundingClientRect();
+    showTip(el, r.left + r.width / 2, r.top);
+  });
+  wrap.addEventListener("mouseleave", hideTip);
+  wrap.addEventListener("scroll", hideTip, { passive: true });
 });
+document.addEventListener("click", e => { if (!e.target.closest("[data-tip]")) hideTip(); });
 // Descargar la gráfica en PNG (fondo blanco, con título)
 $("#bPng").onclick = async () => {
   const d = proyData(marks(DAY));
@@ -713,7 +731,10 @@ $("#bPng").onclick = async () => {
 };
 
 /* ---------- render ---------- */
+let nextCap = null, lastTickKey = "";
+function renderSeg() { $$(".seg button").forEach(b => b.classList.toggle("sel", b.dataset.color === cColor)); }
 function render() {
+  lastTickKey = tickKey();
   const proy = VIEW === "proy";
   $("#pick").classList.toggle("hidden", proy || !!role);
   $("#vVent").classList.toggle("hidden", proy || !(role === "V1" || role === "V2"));
@@ -734,7 +755,7 @@ function render() {
   if (role) renderTurnos(all);
   if (role === "V1" || role === "V2") renderVent(all, canc);
   if (role === "OF") renderOfi(all);
-  if (role) renderRes(all, canc);
+  if (role && $("#vRes").open) renderRes(all, canc);
   if (role && !document.querySelector("#repBox input:focus")) renderRep(all);
   syncAvisoTop();
 }
@@ -749,7 +770,7 @@ function renderVent(all, canc) {
   $("#gTitle").textContent = `Licencias de ${ROLES[role]}`;
 
   const g = ((DAY.v || {})[role]) || {};
-  let nextDone = false;
+  let nextSlot = null;
   let html = `<tr><th></th>${HORAS.map(h => `<th class="${h === ch ? "now" : ""}">${h}:00</th>`).join("")}</tr>`;
   for (let s = 1; s <= CASILLAS; s++) {
     html += `<tr><td class="n">${s}</td>`;
@@ -761,9 +782,8 @@ function renderVent(all, canc) {
         html += `<td><div class="cell done ${t.mica || ""} ${past ? "past" : ""}" data-h="${h}" data-s="${s}">
           ${past ? '<span class="lk">🔒</span>' : ""}<span class="p">${m.p}</span><span class="t">${m.tr}</span><span class="ts">${hhmm(m.t)}</span></div></td>`;
       } else if (h === ch) {
-        // primera casilla libre de la hora actual = siguiente
-        let first = true; for (let k = 1; k < s; k++) if (!(g[h] || {})[k]) { first = false; break; }
-        const nx = first && !nextDone; if (nx) nextDone = true;
+        const nx = nextSlot == null;
+        if (nx) nextSlot = s;
         html += `<td><div class="cell open ${nx ? "next" : ""}" data-h="${h}" data-s="${s}"><span class="wm">${s}</span></div></td>`;
       } else {
         html += `<td><div class="cell ${h < ch ? "lock" : "future"}"><span class="wm">${s}</span></div></td>`;
@@ -773,9 +793,18 @@ function renderVent(all, canc) {
   }
   $("#grid").innerHTML = html;
 
+  const inHorario = HORAS.includes(ch);
+  nextCap = inHorario && nextSlot ? { h: ch, s: nextSlot } : null;
+  const bn = $("#bNextLic");
+  bn.disabled = !nextCap;
+  bn.textContent = !inHorario
+    ? "Fuera de horario (9:00–20:59)"
+    : nextSlot
+      ? `+ Registrar siguiente licencia (${ch}:00 · #${nextSlot})`
+      : `Hora ${ch}:00 completa (${CASILLAS}/${CASILLAS})`;
 
   // Canceladas
-  $$(".seg button").forEach(b => b.classList.toggle("sel", b.dataset.color === cColor));
+  renderSeg();
   $("#cList").innerHTML = canc.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, c]) =>
     `<span class="tag ${c.color}">${c.folio}<button title="Borrar" data-delc="${id}">✕</button></span>`).join("") || `<span class="msg">Sin micas canceladas hoy.</span>`;
 }
@@ -996,18 +1025,20 @@ $("#grid").addEventListener("click", e => {
 });
 
 
+$("#bNextLic").onclick = () => { if (nextCap) openSheet(nextCap.h, nextCap.s); };
+$("#vRes").addEventListener("toggle", () => { if ($("#vRes").open && role) renderRes(marks(DAY), Object.entries(DAY.canc || {})); });
+
 /* ---------- micas canceladas ---------- */
-$$(".seg button").forEach(b => b.onclick = () => { cColor = b.dataset.color; render(); });
+$$(".seg button").forEach(b => b.onclick = () => { cColor = b.dataset.color; renderSeg(); });
 $("#bCanc").onclick = async () => {
   const folio = num($("#cFolio").value);
   if (!cColor) return msg("#cMsg", "Elige si la mica es verde o morada.", "bad");
   if (!folio) return msg("#cMsg", "Escribe el folio de la mica cancelada.", "bad");
   const canc = Object.values(DAY.canc || {});
   if (canc.some(c => c.color === cColor && num(c.folio) === folio)) return msg("#cMsg", `El folio ${folio} ya está registrado.`, "bad");
-  const aviso = "";
   await store.push(FECHA, "canc", { color: cColor, folio: String(folio), por: role, t: Date.now() });
   $("#cFolio").value = "";
-  msg("#cMsg", `Cancelada registrada: ${cColor} ${folio}.${aviso}`, aviso ? "bad" : "ok");
+  msg("#cMsg", `Cancelada registrada: ${cColor} ${folio}.`, "ok");
 };
 $("#cList").addEventListener("click", async e => {
   const b = e.target.closest("[data-delc]"); if (!b) return;
@@ -1031,10 +1062,22 @@ function scrollToNow() {
   const th = $("#grid th.now"); const w = $("#gWrap");
   if (th && w) w.scrollLeft = Math.max(0, th.offsetLeft - 40);
 }
+function tickKey() {
+  const n = now(), ch = n.getHours(), min = ch * 60 + n.getMinutes();
+  const repKey = REPORTES.map(r => {
+    const est = estadoReporte(r);
+    return est === "activo" ? `${r.k}:activo:${r.h * 60 - min}` : `${r.k}:${est}`;
+  }).join("|");
+  return VIEW === "proy" ? `proy:${min}:${repKey}` : `${ch}:${repKey}`;
+}
 function tick() {
   $("#clock").textContent = now().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
   if (Corte.dateKey() !== FECHA) { location.reload(); return; }
-  if ($("#sheetBg").classList.contains("hidden")) render();
+  const k = tickKey();
+  if (k !== lastTickKey && $("#sheetBg").classList.contains("hidden")) {
+    lastTickKey = k;
+    render();
+  }
 }
 
 (async () => {
