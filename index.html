@@ -137,7 +137,7 @@
   .aviso.pend{background:#3b1422;border:1.5px solid var(--warm);color:#ffd0db;animation:pulso 1.6s ease-in-out infinite}
   .aviso.ok{background:#0f2e25;border:1px solid var(--verde);color:var(--verde)}
   @keyframes pulso{0%,100%{box-shadow:0 0 0 0 rgba(255,61,112,.35)}50%{box-shadow:0 0 0 8px rgba(255,61,112,0)}}
-  .rep{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} @media(max-width:960px){.rep{grid-template-columns:1fr}}
+  .rep{display:grid;grid-template-columns:repeat(4,1fr);gap:12px} @media(max-width:1100px){.rep{grid-template-columns:repeat(2,1fr)}} @media(max-width:640px){.rep{grid-template-columns:1fr}}
   .rbox{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(0,0,0,.22)}
   .rbox.activo{border-color:var(--warm)} .rbox.enviado{border-color:rgba(23,232,164,.55)}
   .rbox h3{font-family:var(--font-d);font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -264,35 +264,43 @@
     </div>
   </section>
 
-  <!-- ================= OFICIAL ================= -->
-  <section id="vOfi" class="hidden" style="display:grid;gap:14px">
-    <div class="card">
-      <h2>Turnos sin cita en tiempo real <small>Se actualiza solo con lo que registran las ventanillas (HS / MS)</small></h2>
-      <div class="cnt">
-        <div class="cbox"><div class="l">Turno actual (último)</div><div class="v" id="tOfiActual">—</div><div class="msg" id="tOfiMeta">Aún no inicia</div></div>
-        <div class="cbox sig"><div class="l">Siguiente turno</div><div class="v" id="tOfiSig">#1</div><div class="msg" id="tOfiSub">0 atendidos sin cita · 0 saltados</div></div>
-      </div>
-      <div class="turnos-btns" style="margin-top:12px;justify-content:flex-end">
-        <button class="mini yel" id="bSaltarOfi" data-saltar>Saltar turno #1</button>
-        <button class="mini hidden" id="bDeshSaltarOfi" data-desh-saltar>Deshacer salto</button>
-      </div>
+  <!-- ================= OFICIAL: TURNOS ================= -->
+  <section class="card hidden" id="vOfiTurnos">
+    <h2>Turnos sin cita en tiempo real <small>Se actualiza solo con lo que registran las ventanillas (HS / MS)</small></h2>
+    <div class="cnt">
+      <div class="cbox"><div class="l">Turno actual (último)</div><div class="v" id="tOfiActual">—</div><div class="msg" id="tOfiMeta">Aún no inicia</div></div>
+      <div class="cbox sig"><div class="l">Siguiente turno</div><div class="v" id="tOfiSig">#1</div><div class="msg" id="tOfiSub">0 atendidos sin cita · 0 saltados</div></div>
     </div>
+    <div class="turnos-btns" style="margin-top:12px;justify-content:flex-end">
+      <button class="mini yel" id="bSaltarOfi" data-saltar>Saltar turno #1</button>
+      <button class="mini hidden" id="bDeshSaltarOfi" data-desh-saltar>Deshacer salto</button>
+    </div>
+  </section>
 
-    <div class="card">
-      <h2>Citas registradas del día <small>Captúrelas en la mañana</small></h2>
-      <div class="frow ofi-citas"><label style="width:auto">SEMOVI</label><input class="in" id="regSemovi" inputmode="numeric" style="width:90px">
-        <label style="width:auto">Finanzas</label><input class="in" id="regSaf" inputmode="numeric" style="width:90px"></div>
+  <!-- ================= CITAS Y PERSONAS EN FILA ================= -->
+  <section class="card hidden" id="vCitasFila">
+    <h2 id="citasFilaHdr">Citas del día y personas en fila <small>Citas registradas (SEMOVI / SAF) y fila actual</small></h2>
+    <div class="frow ofi-citas">
+      <label class="only-oper" style="width:auto" for="regSemovi">Citas SEMOVI</label>
+      <input class="in only-oper" id="regSemovi" inputmode="numeric" style="width:86px">
+      <label class="only-oper" style="width:auto" for="regSaf">Citas SAF / Finanzas</label>
+      <input class="in only-oper" id="regSaf" inputmode="numeric" style="width:86px">
+      <label style="width:auto" for="regFila">Personas en fila</label>
+      <input class="in" id="regFila" inputmode="numeric" style="width:86px" placeholder="?">
+      <span class="msg" id="regFilaS" style="margin:0"></span>
     </div>
-    <div class="card">
-      <h2>Citas que llegaron <small>Un toque por cada persona con cita</small></h2>
-      <div class="cnt">
-        <div class="cbox"><div class="l">Cita SEMOVI</div><div class="v" id="nSemovi">0</div><div class="msg" id="pSemovi"></div>
-          <div class="bb"><button class="minus" data-menos="semovi">− 1</button><button class="plus" data-mas="semovi">+ Llegó</button></div></div>
-        <div class="cbox"><div class="l">Cita Finanzas</div><div class="v" id="nSaf">0</div><div class="msg" id="pSaf"></div>
-          <div class="bb"><button class="minus" data-menos="saf">− 1</button><button class="plus" data-mas="saf">+ Llegó</button></div></div>
-      </div>
-      <div class="msg" id="cruce"></div>
+  </section>
+
+  <!-- ================= OFICIAL: CITAS QUE LLEGARON ================= -->
+  <section class="card hidden" id="vOfiCitas">
+    <h2>Citas que llegaron <small>Un toque por cada persona con cita</small></h2>
+    <div class="cnt">
+      <div class="cbox"><div class="l">Cita SEMOVI</div><div class="v" id="nSemovi">0</div><div class="msg" id="pSemovi"></div>
+        <div class="bb"><button class="minus" data-menos="semovi">− 1</button><button class="plus" data-mas="semovi">+ Llegó</button></div></div>
+      <div class="cbox"><div class="l">Cita Finanzas</div><div class="v" id="nSaf">0</div><div class="msg" id="pSaf"></div>
+        <div class="bb"><button class="minus" data-menos="saf">− 1</button><button class="plus" data-mas="saf">+ Llegó</button></div></div>
     </div>
+    <div class="msg" id="cruce"></div>
   </section>
 
   <!-- ================= PROYECCIÓN (todos) ================= -->
@@ -348,11 +356,11 @@
     </div>
   </section>
 
-  <!-- ================= REPORTES 12:00, 15:00 Y 18:00 (todos) ================= -->
+  <!-- ================= REPORTES 9:00, 12:00, 15:00 Y 18:00 (operadores) ================= -->
   <section class="card hidden" id="vRep">
-    <h2>Reportes a superiores <small>Aviso 10 minutos antes (12:00, 15:00 y 18:00) · cifras acumuladas del día</small></h2>
+    <h2>Reportes a superiores <small>Aviso 10 minutos antes (9:00, 12:00, 15:00 y 18:00) · cifras acumuladas del día</small></h2>
     <div class="rep" id="repBox"></div>
-    <div class="msg">Nueva permanente = NP + Rep. NP · Digitales a físicas = Digital NP (DNP) · Otras = todas las micas verdes (incluye Digital 3 años).</div>
+    <div class="msg">9:00 am usa Citas SEMOVI y SAF capturadas arriba · 12:00, 3:00 y 6:00 pm: Nueva Permanente = NP + Rep. NP · Digitales a físicas = Digital NP (DNP) · Otras = todas las micas verdes (incluye Digital 3 años).</div>
   </section>
 
   <!-- ================= RESUMEN (todos, bajo demanda) ================= -->
@@ -567,8 +575,9 @@ function chartSVG(d, theme = "dark", W = 900, H = 380) {
     const gap = d.meta - d.proyeccion;
     s += `<text x="${X(CIERRE) + 10}" y="${Y(d.proyeccion) + 20}" font-size="11" fill="${C.muted}" ${f}>${gap > 0 ? `faltan ≈ ${gap}` : `+${-gap} sobre meta`}</text>`;
   }
-  // cortes enviados (rombos)
+  // cortes enviados (rombos: 12:00, 15:00 y 18:00)
   for (const r of REPORTES) {
+    if (r.k === "9") continue;
     const e = ((DAY.rep || {})[r.k] || {}).enviado; if (!e || !e.cifras) continue;
     const v = (e.cifras.np || 0) + (e.cifras.dig || 0) + (e.cifras.otras || 0), cx = X(r.h * 60), cy = Y(v);
     s += `<path d="M${cx} ${cy - 8} L${cx + 8} ${cy} L${cx} ${cy + 8} L${cx - 8} ${cy} Z" fill="none" stroke="${C.rep}" stroke-width="1.6" data-tip="Corte ${r.label} enviado · ${v} (NP ${e.cifras.np}, dig ${e.cifras.dig}, otras ${e.cifras.otras}) · fila ${e.cifras.fila ?? "—"}"/>`;
@@ -648,7 +657,7 @@ function renderProy(all, canc) {
     else A.push(["bad", `Al ritmo actual cierran con ≈ ${d.proyeccion} de ${d.meta}. Para llegar hacen falta ${d.necesario.toFixed(1)} licencias por hora (hoy van a ${d.ritmo.toFixed(1)}). Dar más turnos no sube el número: solo dejaría gente sin atender.`]);
     if (d.prev && d.confiable && d.prev.n < d.ritmo * 0.8) A.push(["warn", `La última hora (${d.prev.h}:00 a ${d.prev.h + 1}:00) salieron ${d.prev.n} licencias, por debajo del promedio de ${d.ritmo.toFixed(1)}. Revisen si hubo falla del sistema, comida o documentos incompletos.`]);
   }
-  if (!d.regS && !d.regF) A.push(["warn", "La Oficial no ha capturado las citas registradas de SEMOVI y Finanzas: el cálculo de turnos supone que ya no faltan citas y podría dar turnos de más."]);
+  if (!d.regS && !d.regF) A.push(["warn", "Faltan por capturar las citas registradas de SEMOVI y Finanzas: el cálculo de turnos supone que ya no faltan citas y podría dar turnos de más."]);
   if (!d.fila && !d.antes && !d.terminado) A.push(["warn", "Falta capturar las personas en fila para que el número de turnos sea correcto."]);
   else if (d.fila && nowMin() - (new Date(d.fila.t).getHours() * 60 + new Date(d.fila.t).getMinutes()) > 45 && !d.terminado) A.push(["warn", `Las personas en fila se capturaron a las ${hhmm(d.fila.t)}. Actualízalo para un cálculo al día.`]);
   if (!d.terminado && !d.antes && d.turnos === 0) A.push(["bad", "Ya no caben turnos sin cita hoy. Si se dan más, habrá gente sin atender a las 20:30."]);
@@ -681,8 +690,15 @@ function renderProy(all, canc) {
 function setView(v) { VIEW = v; Corte.lsSet("corte-view", v); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 $("#bProy").onclick = () => setView(VIEW === "proy" ? "captura" : "proy");
 $("#bVolver").onclick = () => setView("captura");
+async function saveFila(raw) {
+  const v = raw === "" ? null : { v: num(raw), t: Date.now(), por: role || "" };
+  await store.set(FECHA, "proy/fila", v);
+  if (curHour() < 10 && !((DAY.rep || {})["9"] || {}).enviado) {
+    await store.set(FECHA, "rep/9/fila", v ? v.v : null);
+  }
+}
 $("#pMeta").onchange = e => store.set(FECHA, "proy/meta", num(e.target.value) || null);
-$("#pFila").onchange = e => store.set(FECHA, "proy/fila", e.target.value === "" ? null : { v: num(e.target.value), t: Date.now(), por: role || "" });
+$("#pFila").onchange = e => saveFila(e.target.value);
 // Tooltip sobre puntos y barras (mouse y toque en celular)
 const tip = $("#pTip");
 function showTip(el, x, y) {
@@ -736,11 +752,14 @@ function renderSeg() { $$(".seg button").forEach(b => b.classList.toggle("sel", 
 function render() {
   lastTickKey = tickKey();
   const proy = VIEW === "proy";
+  const isOper = role === "V1" || role === "V2";
   $("#pick").classList.toggle("hidden", proy || !!role);
-  $("#vVent").classList.toggle("hidden", proy || !(role === "V1" || role === "V2"));
-  $("#vOfi").classList.toggle("hidden", proy || role !== "OF");
-  $("#vRes").classList.toggle("hidden", proy || !role);
-  $("#vRep").classList.toggle("hidden", proy || !role);
+  $("#vVent").classList.toggle("hidden", proy || !isOper);
+  $("#vOfiTurnos").classList.toggle("hidden", proy || role !== "OF");
+  $("#vCitasFila").classList.toggle("hidden", proy || !role);
+  $("#vOfiCitas").classList.toggle("hidden", proy || role !== "OF");
+  $("#vRes").classList.toggle("hidden", proy || !isOper);
+  $("#vRep").classList.toggle("hidden", proy || !isOper);
   $("#vProy").classList.toggle("hidden", !proy);
   $$(".chip[data-role]").forEach(c => c.classList.toggle("sel", !proy && c.dataset.role === role));
   $("#bProy").classList.toggle("sel", proy);
@@ -748,15 +767,17 @@ function render() {
   const canc = Object.entries(DAY.canc || {});
   if (proy) {
     renderProy(all, canc);   // los campos con el cursor no se sobrescriben
-    if (!document.querySelector("#repBox input:focus")) renderRep(all);   // el aviso de reportes sigue funcionando
+    if (isOper && !document.querySelector("#repBox input:focus")) renderRep(all);   // el aviso de reportes sigue funcionando para operadores
+    else if (!isOper) $("#aviso").className = "aviso hidden";
     syncAvisoTop();
     return;
   }
-  if (role) renderTurnos(all);
-  if (role === "V1" || role === "V2") renderVent(all, canc);
+  if (role) { renderTurnos(all); renderCitasFila(); }
+  if (isOper) renderVent(all, canc);
   if (role === "OF") renderOfi(all);
-  if (role && $("#vRes").open) renderRes(all, canc);
-  if (role && !document.querySelector("#repBox input:focus")) renderRep(all);
+  if (isOper && $("#vRes").open) renderRes(all, canc);
+  if (isOper && !document.querySelector("#repBox input:focus")) renderRep(all);
+  else if (!isOper) $("#aviso").className = "aviso hidden";
   syncAvisoTop();
 }
 
@@ -809,13 +830,25 @@ function renderVent(all, canc) {
     `<span class="tag ${c.color}">${c.folio}<button title="Borrar" data-delc="${id}">✕</button></span>`).join("") || `<span class="msg">Sin micas canceladas hoy.</span>`;
 }
 
+function renderCitasFila() {
+  const o = DAY.ofi || {}, f = (DAY.proy || {}).fila;
+  const ofi = role === "OF";
+  $("#citasFilaHdr").innerHTML = ofi
+    ? `Personas en fila (afuera) <small>Se sincroniza con el cálculo de turnos y el reporte de las 9:00 am</small>`
+    : `Citas del día y personas en fila <small>Citas registradas (SEMOVI / SAF) y fila actual</small>`;
+  $$(".only-oper").forEach(el => el.classList.toggle("hidden", ofi));
+  ["regSemovi", "regSaf"].forEach(k => { const i = $("#" + k); if (document.activeElement !== i) i.value = o[k] ?? ""; });
+  const rf = $("#regFila");
+  if (document.activeElement !== rf) rf.value = f && f.v != null ? f.v : "";
+  $("#regFilaS").textContent = f && f.v != null ? `actualizado ${hhmm(f.t)}${f.por ? ` · ${ROLES[f.por] || f.por}` : ""}` : "";
+}
+
 function renderOfi(all) {
   const o = DAY.ofi || {}, lleg = Object.values(o.llegadas || {});
   const nS = lleg.filter(x => x.f === "semovi").length, nF = lleg.filter(x => x.f === "saf").length;
   $("#nSemovi").textContent = nS; $("#nSaf").textContent = nF;
-  $("#pSemovi").textContent = o.regSemovi ? `de ${o.regSemovi} registradas` : "";
-  $("#pSaf").textContent = o.regSaf ? `de ${o.regSaf} registradas` : "";
-  ["regSemovi", "regSaf"].forEach(k => { const i = $("#" + k); if (document.activeElement !== i) i.value = o[k] || ""; });
+  $("#pSemovi").textContent = o.regSemovi != null ? `de ${o.regSemovi} registradas` : "";
+  $("#pSaf").textContent = o.regSaf != null ? `de ${o.regSaf} registradas` : "";
   const conCita = all.filter(m => m.p === "HC" || m.p === "MC").length;
   $("#cruce").textContent = `Las ventanillas han marcado ${conCita} licencias con cita; aquí van ${nS + nF} citas que llegaron.` + (conCita !== nS + nF ? " (La diferencia puede ser gente en espera o una marca por corregir.)" : " ✔");
 }
@@ -834,8 +867,9 @@ function renderRes(all, canc) {
     `<tr><td>Canceladas</td><td>Verde / Morada</td><td>${cv} / ${cm}</td></tr>`;
 }
 
-/* ---------- reportes de las 12:00, 15:00 y 18:00 ---------- */
+/* ---------- reportes de las 9:00, 12:00, 15:00 y 18:00 ---------- */
 const REPORTES = [
+  { k: "9",  h: 9,  label: "9:00 am" },
   { k: "12", h: 12, label: "12:00 pm" },
   { k: "15", h: 15, label: "3:00 pm" },
   { k: "18", h: 18, label: "6:00 pm" }
@@ -850,11 +884,19 @@ function cifras(all) {
   };
 }
 function textoReporte(r, d) {
+  if (r.k === "9") {
+    return `Reporte ${r.label} · Tesorería Express Félix Cuevas\n` +
+      `Número de operadores en el turno: ${d.oper ?? "—"}\n` +
+      `Citas SEMOVI: ${d.semovi ?? 0}\n` +
+      `Citas SAF: ${d.saf ?? 0}\n` +
+      `Número de apoyos: ${d.apoyos ?? "—"}\n` +
+      `Total de personas en fila: ${d.fila ?? "—"}`;
+  }
   return `Reporte ${r.label} · Tesorería Express Félix Cuevas\n` +
-    `Personas en fila: ${d.fila ?? "—"}\n` +
-    `Operadores en turno: ${d.oper ?? "—"}\n` +
-    `Licencias emitidas Nueva Permanente: ${d.np}\n` +
-    `Impresiones digitales a físicas: ${d.dig}\n` +
+    `Número de personas en fila: ${d.fila ?? "—"}\n` +
+    `Número de operadores en turno: ${d.oper ?? "—"}\n` +
+    `Número de licencias emitidas Nueva Permanente: ${d.np}\n` +
+    `Número de Impresión de Digitales a Físicas: ${d.dig}\n` +
     `Otras licencias emitidas: ${d.otras}`;
 }
 function estadoReporte(r) {
@@ -868,32 +910,54 @@ let sonado = Corte.lsGet(`corte-sonado-${FECHA}`, {});
 function beep() {
   try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .3); o.start(a.currentTime + d); o.stop(a.currentTime + d + .3); }); } catch {}
 }
+function repVals(r, d, live) {
+  if (d.enviado) return d.enviado.cifras;
+  const fila = d.fila ?? (r.k === "9" && curHour() < 10 && DAY.proy && DAY.proy.fila ? DAY.proy.fila.v : undefined);
+  if (r.k === "9") {
+    const o = DAY.ofi || {};
+    return { oper: d.oper ?? 2, semovi: num(o.regSemovi), saf: num(o.regSaf), apoyos: d.apoyos ?? 1, fila };
+  }
+  return { ...live, fila, oper: d.oper ?? 2 };
+}
 function renderRep(all) {
   const live = cifras(all);
   const n = now(), m = n.getHours() * 60 + n.getMinutes();
   $("#repBox").innerHTML = REPORTES.map(r => {
     const d = (DAY.rep || {})[r.k] || {}, est = estadoReporte(r);
-    const vals = d.enviado ? d.enviado.cifras : { ...live, fila: d.fila, oper: d.oper ?? 2 };
+    const vals = repVals(r, d, live);
+    const inp = (rf, val, ph = "") => d.enviado
+      ? `<b>${val ?? "—"}</b>`
+      : `<input class="in" inputmode="numeric" data-rk="${r.k}" data-rf="${rf}" value="${val ?? ""}"${ph ? ` placeholder="${ph}"` : ""}>`;
+    const rows = r.k === "9"
+      ? `<div class="rl"><span>Número de operadores en el turno</span>${inp("oper", vals.oper)}</div>
+         <div class="rl"><span>Citas SEMOVI</span><b>${vals.semovi ?? 0}</b></div>
+         <div class="rl"><span>Citas SAF</span><b>${vals.saf ?? 0}</b></div>
+         <div class="rl"><span>Número de apoyos</span>${inp("apoyos", vals.apoyos)}</div>
+         <div class="rl"><span>Total de personas en fila</span>${inp("fila", vals.fila, "?")}</div>`
+      : `<div class="rl"><span>Número de personas en fila</span>${inp("fila", vals.fila, "?")}</div>
+         <div class="rl"><span>Número de operadores en turno</span>${inp("oper", vals.oper)}</div>
+         <div class="rl"><span>Número de licencias emitidas Nueva Permanente</span><b>${vals.np}</b></div>
+         <div class="rl"><span>Número de Impresión de Digitales a Físicas</span><b>${vals.dig}</b></div>
+         <div class="rl"><span>Otras licencias emitidas</span><b>${vals.otras}</b></div>`;
     return `<div class="rbox ${est === "activo" ? "activo" : est === "enviado" ? "enviado" : ""}">
       <h3>Reporte ${r.label}<small class="msg" style="margin:0">${est === "enviado" ? `✔ Enviado ${hhmm(d.enviado.t)} por ${ROLES[d.enviado.por] || ""}` : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${r.h - 1}:${60 - AVISO_MIN}` : "Sin enviar"}</small></h3>
-      <div class="rl"><span>Personas en fila</span>${d.enviado ? `<b>${vals.fila ?? "—"}</b>` : `<input class="in" inputmode="numeric" data-rk="${r.k}" data-rf="fila" value="${d.fila ?? ""}" placeholder="?">`}</div>
-      <div class="rl"><span>Operadores en turno</span>${d.enviado ? `<b>${vals.oper ?? "—"}</b>` : `<input class="in" inputmode="numeric" data-rk="${r.k}" data-rf="oper" value="${d.oper ?? 2}">`}</div>
-      <div class="rl"><span>Licencias Nueva Permanente</span><b>${vals.np}</b></div>
-      <div class="rl"><span>Impresiones digitales a físicas (DNP)</span><b>${vals.dig}</b></div>
-      <div class="rl"><span>Otras licencias emitidas</span><b>${vals.otras}</b></div>
+      ${rows}
       <div class="rbtns">
         <button class="mini" data-copiar="${r.k}">Copiar mensaje</button>
         ${d.enviado ? `<button class="mini" data-reabrir="${r.k}">Corregir</button>` : `<button class="mini ok" data-enviar="${r.k}">Marcar como enviado</button>`}
       </div></div>`;
   }).join("");
 
-  // Aviso arriba (para todos los roles)
+  // Aviso arriba (solo operadores)
   const act = REPORTES.find(r => estadoReporte(r) === "activo");
   const av = $("#aviso");
   if (act) {
     const faltan = act.h * 60 - m;
+    const det = act.k === "9"
+      ? "Operadores, citas SEMOVI, citas SAF, apoyos y personas en fila."
+      : "Personas en fila, operadores, NP, digitales NP y otras.";
     av.className = "aviso pend";
-    av.innerHTML = `<span>⏰ Reporte de las ${act.label}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. Personas en fila, operadores, NP, digitales NP y otras.</span><button class="mini" data-ir>Ver reporte</button>`;
+    av.innerHTML = `<span>⏰ Reporte de las ${act.label}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. ${det}</span><button class="mini" data-ir>Ver reporte</button>`;
     if (!sonado[act.k]) { sonado[act.k] = 1; Corte.lsSet(`corte-sonado-${FECHA}`, sonado); beep(); }
   } else av.className = "aviso hidden";
 }
@@ -937,7 +1001,7 @@ document.addEventListener("click", async e => {
   if (b.dataset.ir !== undefined) { if (VIEW === "proy") { VIEW = "captura"; Corte.lsSet("corte-view", VIEW); render(); } $("#vRep").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const k = b.dataset.copiar || b.dataset.enviar || b.dataset.reabrir, r = REPORTES.find(x => x.k === k);
   const d = (DAY.rep || {})[k] || {};
-  const vals = d.enviado ? d.enviado.cifras : { ...cifras(marks(DAY)), fila: d.fila, oper: d.oper ?? 2 };
+  const vals = repVals(r, d, cifras(marks(DAY)));
   if (b.dataset.copiar) {
     const txt = textoReporte(r, vals); let ok = false;
     try { await navigator.clipboard.writeText(txt); ok = true; } catch { try { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch {} }
@@ -1046,8 +1110,12 @@ $("#cList").addEventListener("click", async e => {
   await store.remove(FECHA, `canc/${b.dataset.delc}`);
 });
 
-/* ---------- oficial ---------- */
-["regSemovi", "regSaf"].forEach(k => $("#" + k).onchange = e => store.set(FECHA, `ofi/${k}`, num(e.target.value) || null));
+/* ---------- citas, fila y oficial ---------- */
+["regSemovi", "regSaf"].forEach(k => $("#" + k).onchange = e => {
+  if (role !== "V1" && role !== "V2") return;
+  store.set(FECHA, `ofi/${k}`, e.target.value === "" ? null : num(e.target.value));
+});
+$("#regFila").onchange = e => saveFila(e.target.value);
 $$("[data-mas]").forEach(b => b.onclick = () => store.push(FECHA, "ofi/llegadas", { f: b.dataset.mas, t: Date.now() }));
 $$("[data-menos]").forEach(b => b.onclick = async () => {
   const ll = Object.entries((DAY.ofi || {}).llegadas || {}).filter(([, x]) => x.f === b.dataset.menos).sort((a, c) => a[0] < c[0] ? 1 : -1);
@@ -1064,10 +1132,11 @@ function scrollToNow() {
 }
 function tickKey() {
   const n = now(), ch = n.getHours(), min = ch * 60 + n.getMinutes();
-  const repKey = REPORTES.map(r => {
+  const isOper = role === "V1" || role === "V2";
+  const repKey = isOper ? REPORTES.map(r => {
     const est = estadoReporte(r);
     return est === "activo" ? `${r.k}:activo:${r.h * 60 - min}` : `${r.k}:${est}`;
-  }).join("|");
+  }).join("|") : "";
   return VIEW === "proy" ? `proy:${min}:${repKey}` : `${ch}:${repKey}`;
 }
 function tick() {
