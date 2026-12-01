@@ -72,6 +72,7 @@
   .cell.done.morada{border-color:rgba(172,130,255,.65);background:rgba(172,130,255,.16)}
   .cell.done.past{cursor:default;opacity:.85}
   .cell .p{font-weight:800;font-size:13px}
+  .cell .c-saf{color:var(--yellow)} .cell .c-sem{color:var(--verde)}
   .cell .t{font-weight:700;font-size:12.5px}
   .cell .ts{font-size:10.5px;color:var(--muted)}
   .cell .lk{position:absolute;top:2px;right:4px;font-size:9px;opacity:.7}
@@ -85,14 +86,22 @@
   .sheet .lbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 6px}
   .opts{display:grid;gap:8px}
   .opts.p4{grid-template-columns:repeat(4,1fr)}
+  .opts.c2{grid-template-columns:repeat(2,1fr)}
   .opts.t5{grid-template-columns:repeat(5,1fr)}
   @media(max-width:520px){.opts.p4{grid-template-columns:repeat(2,1fr)}.opts.t5{grid-template-columns:repeat(3,1fr)}}
   .op{border:1.5px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:12px 6px;min-height:54px;text-align:center}
+  .op:disabled{opacity:.35;cursor:not-allowed}
   .op b{display:block;font-family:var(--font-d);font-size:19px}
   .op span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
   .op.sel{background:var(--ink);color:#0b0d12;border-color:var(--ink)} .op.sel span{color:#333}
+  .op.amarillo{border-color:rgba(255,194,46,.65);background:rgba(255,194,46,.08)}
+  .op.amarillo b{color:var(--yellow)}
+  .op.amarillo.sel{background:var(--yellow);color:#1f1500;border-color:var(--yellow)} .op.amarillo.sel b,.op.amarillo.sel span{color:#1f1500}
   .op.verde{border-color:rgba(23,232,164,.55)} .op.morada{border-color:rgba(172,130,255,.6)}
+  .op.verde.cita-op{background:rgba(23,232,164,.08)} .op.verde.cita-op b{color:var(--verde)}
+  .op.verde.cita-op.sel{background:var(--verde);color:#062016;border-color:var(--verde)} .op.verde.cita-op.sel b,.op.verde.cita-op.sel span{color:#062016}
   .op.verde:active,.op.verde.flash{background:rgba(23,232,164,.35)} .op.morada:active,.op.morada.flash{background:rgba(172,130,255,.4)}
+  .cita-box.dis .lbl{opacity:.5}
   .op.last{box-shadow:0 0 0 2px var(--yellow) inset}
   .sheet .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   .b{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:10px;padding:10px 16px;font-weight:700}
@@ -661,8 +670,6 @@ function renderProy(all, canc) {
   if (!d.fila && !d.antes && !d.terminado) A.push(["warn", "Falta capturar las personas en fila para que el número de turnos sea correcto."]);
   else if (d.fila && nowMin() - (new Date(d.fila.t).getHours() * 60 + new Date(d.fila.t).getMinutes()) > 45 && !d.terminado) A.push(["warn", `Las personas en fila se capturaron a las ${hhmm(d.fila.t)}. Actualízalo para un cálculo al día.`]);
   if (!d.terminado && !d.antes && d.turnos === 0) A.push(["bad", "Ya no caben turnos sin cita hoy. Si se dan más, habrá gente sin atender a las 20:30."]);
-  const conCita = all.filter(x => x.p === "HC" || x.p === "MC").length, llegadas = d.lS + d.lF;
-  if (Math.abs(conCita - llegadas) >= 5) A.push(["warn", `Las ventanillas marcaron ${conCita} licencias con cita y la Oficial ${llegadas} citas que llegaron. Una diferencia grande puede ser una marca HC/MC equivocada o citas que no se marcaron al llegar.`]);
   const nCanc = canc.length;
   if (all.length >= 20 && nCanc / (all.length + nCanc) > 0.03) A.push(["warn", `Van ${nCanc} micas canceladas (${Math.round(nCanc / (all.length + nCanc) * 100)} %). Vale la pena revisar la impresora o el chip.`]);
   for (const r of REPORTES) if (estadoReporte(r) === "vencido") A.push(["warn", `El reporte de las ${r.label} no se marcó como enviado.`]);
@@ -681,7 +688,7 @@ function renderProy(all, canc) {
     <div class="rg"><h4>Licencias (como en el reporte)</h4>${ln("Nueva Permanente (NP + Rep NP)", c.np)}${ln("Digitales a físicas (DNP)", c.dig)}${ln("Otras (verdes)", c.otras)}${ln("Total", all.length)}</div>
     <div class="rg"><h4>Personas</h4>${ln("Hombres", H + pct(H, all.length))}${ln("Mujeres", M + pct(M, all.length))}${ln("Con cita", (all.length - S) + pct(all.length - S, all.length))}${ln("Sin cita", S + pct(S, all.length))}</div>
     <div class="rg"><h4>Ventanillas</h4>${ln("Ventanilla 1", v1 + pct(v1, all.length))}${ln("Ventanilla 2", v2 + pct(v2, all.length))}${ln("Minutos por licencia (aprox.)", d.confiable ? (120 / d.ritmo).toFixed(1) : "—")}</div>
-    <div class="rg"><h4>Citas</h4>${ln("SEMOVI llegaron / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("Finanzas llegaron / registradas", `${d.lF} / ${d.regF || "—"}`)}${ln("Por llegar", d.porLlegar)}</div>
+    <div class="rg"><h4>Citas</h4>${ln("SEMOVI atendidas / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("Finanzas atendidas / registradas", `${d.lF} / ${d.regF || "—"}`)}${ln("Por llegar", d.porLlegar)}</div>
     <div class="rg"><h4>Turnos sin cita</h4>${ln("Turno actual", t.actual ? "#" + t.actual : "—")}${ln("Atendidos", t.atendidos)}${ln("Saltados", t.saltados.length)}${ln("Siguiente", "#" + t.siguiente)}</div>
     <div class="rg"><h4>Micas</h4>${ln("Canceladas verdes", cv)}${ln("Canceladas moradas", cm)}${ln("Micas usadas (emitidas + canceladas)", all.length + nCanc)}</div>`;
 }
@@ -800,8 +807,9 @@ function renderVent(all, canc) {
       if (m && m.p) {
         const t = TR[m.tr] || {};
         const past = h < ch;
+        const citaTag = m.cita === "saf" ? ` · <span class="c-saf">SAF</span>` : m.cita === "semovi" ? ` · <span class="c-sem">SEM</span>` : "";
         html += `<td><div class="cell done ${t.mica || ""} ${past ? "past" : ""}" data-h="${h}" data-s="${s}">
-          ${past ? '<span class="lk">🔒</span>' : ""}<span class="p">${m.p}</span><span class="t">${m.tr}</span><span class="ts">${hhmm(m.t)}</span></div></td>`;
+          ${past ? '<span class="lk">🔒</span>' : ""}<span class="p">${m.p}${citaTag}</span><span class="t">${m.tr}</span><span class="ts">${hhmm(m.t)}</span></div></td>`;
       } else if (h === ch) {
         const nx = nextSlot == null;
         if (nx) nextSlot = s;
@@ -1016,7 +1024,19 @@ document.addEventListener("click", async e => {
 });
 
 /* ---------- panel para marcar ---------- */
-let pend = null; // {h, s, p}
+let pend = null; // {h, s, p, cita}
+function updateSheetCita() {
+  const box = $("#sCita");
+  if (!box || !pend || pend.remove) return;
+  const conCita = pend.p === "HC" || pend.p === "MC";
+  if (!conCita) pend.cita = null;
+  box.classList.toggle("dis", !conCita);
+  $("#sCitaSt").textContent = conCita ? "(elige Finanzas o SEMOVI)" : "(se habilita con HC o MC)";
+  $$("#sheet [data-cita]").forEach(b => {
+    b.disabled = !conCita;
+    b.classList.toggle("sel", conCita && b.dataset.cita === pend.cita);
+  });
+}
 function updateSheetTurno() {
   const box = $("#sTurno");
   if (!box || !pend || pend.remove) return;
@@ -1030,12 +1050,19 @@ function updateSheetTurno() {
   }
 }
 function openSheet(h, s) {
-  pend = { h, s, p: null };
+  pend = { h, s, p: null, cita: null };
   const last = Corte.lsGet(`corte-last-${role}`, null);
   $("#sheet").innerHTML = `
-    <h3>Casilla ${s} · ${h}:00</h3><div class="sub">Elige la persona y después el trámite. Se guarda al tocar el trámite.</div>
+    <h3>Casilla ${s} · ${h}:00</h3><div class="sub">Elige la persona (si tiene cita: Finanzas o SEMOVI) y después el trámite.</div>
     <div class="lbl">Persona</div>
     <div class="opts p4">${PERSONAS.map(([c, n]) => `<button class="op" data-p="${c}"><b>${c}</b><span>${n}</span></button>`).join("")}</div>
+    <div class="cita-box dis" id="sCita">
+      <div class="lbl">Tipo de cita <span id="sCitaSt" style="font-weight:500;text-transform:none;letter-spacing:0">(se habilita con HC o MC)</span></div>
+      <div class="opts c2">
+        <button class="op amarillo" data-cita="saf" disabled><b>Finanzas</b><span>Cita SAF</span></button>
+        <button class="op verde cita-op" data-cita="semovi" disabled><b>SEMOVI</b><span>Cita SEMOVI</span></button>
+      </div>
+    </div>
     <div class="turno-sheet hidden" id="sTurno"></div>
     <div class="lbl">Trámite</div>
     <div class="opts t5">${TRAMITES.map(t => `<button class="op ${t.mica} ${last === t.c ? "last" : ""}" data-tr="${t.c}"><b>${t.c}</b><span>${t.n}</span></button>`).join("")}</div>
@@ -1045,8 +1072,9 @@ function openSheet(h, s) {
 }
 function confirmRemove(h, s, m) {
   pend = { h, s, remove: true };
+  const citaTxt = m.cita ? ` · ${m.cita === "saf" ? "Finanzas (SAF)" : "SEMOVI"}` : "";
   $("#sheet").innerHTML = `<h3>¿Quitar esta marca?</h3>
-    <div class="sub">Casilla ${s} · ${h}:00 — ${m.p} · ${(TR[m.tr] || {}).n || m.tr} · marcada a las ${hhmm(m.t)}</div>
+    <div class="sub">Casilla ${s} · ${h}:00 — ${m.p}${citaTxt} · ${(TR[m.tr] || {}).n || m.tr} · marcada a las ${hhmm(m.t)}</div>
     <div class="row"><button class="b" data-close>No, dejarla</button><button class="b danger" data-quitar>Sí, quitar</button></div>`;
   $("#sheetBg").classList.remove("hidden");
 }
@@ -1059,24 +1087,45 @@ $("#sheetBg").addEventListener("click", async e => {
     pend.p = pb.dataset.p;
     $$("#sheet [data-p]").forEach(b => b.classList.toggle("sel", b === pb));
     $("#sHint").textContent = "";
+    updateSheetCita();
     updateSheetTurno();
+    return;
+  }
+  const cb = e.target.closest("[data-cita]");
+  if (cb) {
+    if (cb.disabled) return;
+    pend.cita = cb.dataset.cita;
+    updateSheetCita();
+    $("#sHint").textContent = "";
     return;
   }
   const tb = e.target.closest("[data-tr]");
   if (tb) {
     if (!pend.p) { $("#sHint").textContent = "Primero elige HC, HS, MC o MS."; return; }
+    const conCita = pend.p === "HC" || pend.p === "MC";
+    if (conCita && !pend.cita) { $("#sHint").textContent = "Elige si la cita es de Finanzas (amarillo) o SEMOVI (verde)."; return; }
     if (pend.h !== curHour()) { $("#sHint").textContent = "La hora ya cambió; la casilla quedó bloqueada."; return; }
     tb.classList.add("flash");
-    const { h, s, p } = pend;
+    const { h, s, p, cita } = pend;
+    const ts = Date.now();
     Corte.lsSet(`corte-last-${role}`, tb.dataset.tr);
     closeSheet();
-    await store.set(FECHA, `v/${role}/${h}/${s}`, { p, tr: tb.dataset.tr, t: Date.now() });
+    const mark = { p, tr: tb.dataset.tr, t: ts };
+    if (cita) mark.cita = cita;
+    await Promise.all([
+      store.set(FECHA, `v/${role}/${h}/${s}`, mark),
+      cita ? store.set(FECHA, `ofi/llegadas/${role}_${h}_${s}`, { f: cita, t: ts })
+           : store.remove(FECHA, `ofi/llegadas/${role}_${h}_${s}`)
+    ]);
     return;
   }
   if (e.target.closest("[data-quitar]")) {
     const { h, s } = pend; closeSheet();
     if (h !== curHour()) return; // ya pasó la hora
-    await store.remove(FECHA, `v/${role}/${h}/${s}`);
+    await Promise.all([
+      store.remove(FECHA, `v/${role}/${h}/${s}`),
+      store.remove(FECHA, `ofi/llegadas/${role}_${h}_${s}`)
+    ]);
   }
 });
 
