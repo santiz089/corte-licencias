@@ -263,18 +263,21 @@
     </div>
   </section>
 
-  <!-- ================= CITAS Y PERSONAS EN FILA ================= -->
+  <!-- ================= CITAS, TURNOS Y PERSONAS EN FILA ================= -->
   <section class="card hidden" id="vCitasFila">
-    <h2>Citas del día y personas en fila <small>Citas registradas (SEMOVI / SAF) y fila actual</small></h2>
+    <h2>Citas, turnos y personas en fila <small>Citas registradas (SEMOVI / SAF), turnos sin cita a otorgar y fila actual</small></h2>
     <div class="frow ofi-citas">
       <label style="width:auto" for="regSemovi">Citas SEMOVI</label>
       <input class="in" id="regSemovi" inputmode="numeric" style="width:86px">
       <label style="width:auto" for="regSaf">Citas SAF / Finanzas</label>
       <input class="in" id="regSaf" inputmode="numeric" style="width:86px">
+      <label style="width:auto" for="regTurnos">Turnos a dar (sin cita)</label>
+      <input class="in" id="regTurnos" inputmode="numeric" style="width:86px" placeholder="?">
       <label style="width:auto" for="regFila">Personas en fila</label>
       <input class="in" id="regFila" inputmode="numeric" style="width:86px" placeholder="?">
       <span class="msg" id="regFilaS" style="margin:0"></span>
     </div>
+    <div class="al hidden" id="turnosEstado" style="margin-top:10px"></div>
   </section>
 
   <!-- ================= PROYECCIÓN (todos) ================= -->
@@ -308,7 +311,9 @@
       <div class="card">
         <h2>¿Cuántos turnos sin cita dar? <small id="pCalcHora"></small></h2>
         <table class="calc" id="pCalc"></table>
-        <div class="frow" style="margin-top:10px"><label style="width:auto">Personas en fila ahora</label>
+        <div class="frow" style="margin-top:10px"><label style="width:auto">Turnos a dar (sin cita)</label>
+          <input class="in" id="pTurnosPlan" inputmode="numeric" style="width:80px;text-align:center" placeholder="?">
+          <label style="width:auto">Personas en fila ahora</label>
           <input class="in" id="pFila" inputmode="numeric" style="width:80px;text-align:center" placeholder="?"><span class="msg" id="pFilaS" style="margin:0"></span></div>
         <div class="msg">Cuenta en la fila a todos los que ya tienen turno o cita y no han pasado, aunque hayan salido un momento.</div>
       </div>
@@ -488,7 +493,13 @@ function proyData(all) {
   const lS = lleg.filter(x => x.f === "semovi").length, lF = lleg.filter(x => x.f === "saf").length;
   const porLlegar = Math.max(0, regS - lS) + Math.max(0, regF - lF);
   const margen = Math.ceil(caben * MARGEN);
-  const turnos = Math.max(0, caben - (fila ? fila.v : 0) - porLlegar - margen);
+  const capUtil = Math.max(0, caben - margen);
+  const turnos = Math.max(0, capUtil - (fila ? fila.v : 0) - porLlegar);
+  const turnosPlan = P.turnosPlan != null ? num(P.turnosPlan) : null;
+  const tActual = all.filter(x => x.p === "HS" || x.p === "MS").length + Object.keys((DAY.turnos || {}).saltados || {}).length;
+  const turnosPend = turnosPlan != null ? Math.max(0, turnosPlan - tActual) : null;
+  const demandaPlan = turnosPend != null ? porLlegar + turnosPend : null;
+  const holguraPlan = demandaPlan != null ? capUtil - demandaPlan : null;
 
   // licencias por hora y acumulado
   const porHora = HORAS.map(h => ({ h, n: all.filter(x => x.h === h).length }));
@@ -496,7 +507,31 @@ function proyData(all) {
   const prev = porHora.find(x => x.h === ch - 1);
 
   return { m, mEff, meta, total, hTrans, hRest, confiable, ritmo, caben, proyeccion, necesario, fila,
-           regS, regF, lS, lF, porLlegar, margen, turnos, porHora, ch, prev, terminado: m >= CIERRE, antes: m < INICIO };
+           regS, regF, lS, lF, porLlegar, margen, capUtil, turnos, turnosPlan, tActual, turnosPend, demandaPlan, holguraPlan,
+           porHora, ch, prev, terminado: m >= CIERRE, antes: m < INICIO };
+}
+
+function evalTurnosPlan(d) {
+  if (d.turnosPlan == null) {
+    if (!d.regS && !d.regF) return null;
+    return ["", "ℹ️", "Captura cuántos turnos sin cita piensan dar hoy para analizar si alcanzan junto con las citas registradas."];
+  }
+  const extra = (d.tActual > d.turnosPlan ? ` Ya van en el turno #${d.tActual} (supera los ${d.turnosPlan} planeados).` : "")
+    + (!d.confiable && !d.terminado ? ` [Ritmo base ${RITMO_BASE}/h hasta tener 1 h y 5 licencias.]` : "");
+  if (d.terminado) {
+    return d.demandaPlan > 0
+      ? ["bad", "⛔", `Jornada cerrada (20:30): quedaron ${d.demandaPlan} por atender (${d.porLlegar} citas y ${d.turnosPend} turnos sin cita).${extra}`]
+      : ["ok", "✅", `Jornada cerrada (20:30): se cubrieron las citas y los ${d.turnosPlan} turnos sin cita planeados.${extra}`];
+  }
+  const base = `Faltan ${d.demandaPlan} por atender (${d.porLlegar} citas + ${d.turnosPend} turnos) y caben ≈ ${d.capUtil} útiles al ritmo de ${d.ritmo.toFixed(1)}/h.`;
+  if (d.holguraPlan < 0) {
+    const exc = -d.holguraPlan;
+    return ["bad", "⛔", `Se excede por ${exc} ${exc === 1 ? "persona" : "personas"}. ${base} Ya no otorgar más turnos sin cita o habrá gente sin atender a las 20:30.${extra}`];
+  }
+  if (d.holguraPlan <= 5) {
+    return ["warn", "⚠️", `En el límite: ${base} Queda margen solo para ${d.holguraPlan} más; conviene no otorgar más turnos sin cita.${extra}`];
+  }
+  return ["ok", "✅", `Es posible (${d.regS + d.regF} citas + ${d.turnosPlan} turnos = ${d.regS + d.regF + d.turnosPlan} hoy). ${base} Pueden otorgar hasta ≈ ${d.holguraPlan} turnos sin cita más (hasta #${d.turnosPlan + d.holguraPlan}).${extra}`];
 }
 
 /* ---------- gráfica principal (SVG); theme: "dark" en pantalla, "light" para descargar ---------- */
@@ -609,6 +644,8 @@ function renderProy(all, canc) {
     <tr class="tot"><td>Turnos sin cita que se pueden dar</td><td>${d.terminado ? 0 : d.turnos}</td></tr>`;
   const pf = $("#pFila");
   if (document.activeElement !== pf) pf.value = d.fila ? d.fila.v : "";
+  const pt = $("#pTurnosPlan");
+  if (document.activeElement !== pt) pt.value = d.turnosPlan != null ? d.turnosPlan : "";
   $("#pFilaS").textContent = d.fila ? `actualizado ${hhmm(d.fila.t)}` : "";
 
   // gráficas
@@ -621,6 +658,8 @@ function renderProy(all, canc) {
   // avisos
   const A = [];
   if (d.antes) A.push(["", "Aún no inicia la operación (9:00)."]);
+  const evPlan = evalTurnosPlan(d);
+  if (evPlan && evPlan[0]) A.push([evPlan[0], evPlan[2]]);
   if (!d.antes && !d.terminado) {
     if (d.proyeccion >= d.meta) A.push(["ok", `Van en camino a la meta: al ritmo actual cerrarían con ≈ ${d.proyeccion} de ${d.meta}.`]);
     else A.push(["bad", `Al ritmo actual cierran con ≈ ${d.proyeccion} de ${d.meta}. Para llegar hacen falta ${d.necesario.toFixed(1)} licencias por hora (hoy van a ${d.ritmo.toFixed(1)}). Dar más turnos no sube el número: solo dejaría gente sin atender.`]);
@@ -649,7 +688,7 @@ function renderProy(all, canc) {
     <div class="rg"><h4>Personas</h4>${ln("Hombres", H + pct(H, all.length))}${ln("Mujeres", M + pct(M, all.length))}${ln("Con cita", (all.length - S) + pct(all.length - S, all.length))}${ln("Sin cita", S + pct(S, all.length))}</div>
     <div class="rg"><h4>Ventanillas</h4>${ln("Ventanilla 1", v1 + pct(v1, all.length))}${ln("Ventanilla 2", v2 + pct(v2, all.length))}${ln("Minutos por licencia (aprox.)", d.confiable ? (120 / d.ritmo).toFixed(1) : "—")}</div>
     <div class="rg"><h4>Citas</h4>${ln("SEMOVI atendidas / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("Finanzas atendidas / registradas", `${d.lF} / ${d.regF || "—"}`)}${ln("Por llegar", d.porLlegar)}</div>
-    <div class="rg"><h4>Turnos sin cita</h4>${ln("Turno actual", t.actual ? "#" + t.actual : "—")}${ln("Atendidos", t.atendidos)}${ln("Saltados", t.saltados.length)}${ln("Siguiente", "#" + t.siguiente)}</div>
+    <div class="rg"><h4>Turnos sin cita</h4>${ln("Planeados", d.turnosPlan != null ? d.turnosPlan : "—")}${d.turnosPend != null ? ln("Pendientes (del plan)", d.turnosPend) : ""}${ln("Turno actual", t.actual ? "#" + t.actual : "—")}${ln("Atendidos", t.atendidos)}${ln("Saltados", t.saltados.length)}${ln("Siguiente", "#" + t.siguiente)}</div>
     <div class="rg"><h4>Micas</h4>${ln("Canceladas verdes", cv)}${ln("Canceladas moradas", cm)}${ln("Micas usadas (emitidas + canceladas)", all.length + nCanc)}</div>`;
 }
 
@@ -664,7 +703,11 @@ async function saveFila(raw) {
     await store.set(FECHA, "rep/9/fila", v ? v.v : null);
   }
 }
+async function saveTurnosPlan(raw) {
+  await store.set(FECHA, "proy/turnosPlan", raw === "" ? null : num(raw));
+}
 $("#pMeta").onchange = e => store.set(FECHA, "proy/meta", num(e.target.value) || null);
+$("#pTurnosPlan").onchange = e => saveTurnosPlan(e.target.value);
 $("#pFila").onchange = e => saveFila(e.target.value);
 // Tooltip sobre puntos y barras (mouse y toque en celular)
 const tip = $("#pTip");
@@ -738,7 +781,7 @@ function render() {
   }
   if (role) {
     renderTurnos(all);
-    renderCitasFila();
+    renderCitasFila(all);
     renderVent(all, canc);
     if ($("#vRes").open) renderRes(all, canc);
     if (!document.querySelector("#repBox input:focus")) renderRep(all);
@@ -798,12 +841,24 @@ function renderVent(all, canc) {
     `<span class="tag ${c.color}">${c.folio}<button title="Borrar" data-delc="${id}">✕</button></span>`).join("") || `<span class="msg">Sin micas canceladas hoy.</span>`;
 }
 
-function renderCitasFila() {
-  const o = DAY.ofi || {}, f = (DAY.proy || {}).fila;
+function renderTurnosEstado(all) {
+  const el = $("#turnosEstado");
+  if (!el) return;
+  const ev = evalTurnosPlan(proyData(all));
+  if (!ev) { el.className = "al hidden"; el.innerHTML = ""; return; }
+  const [cls, icon, txt] = ev;
+  el.className = `al ${cls}`;
+  el.innerHTML = `<span>${icon}</span><span>${txt}</span>`;
+}
+function renderCitasFila(all) {
+  const o = DAY.ofi || {}, P = DAY.proy || {}, f = P.fila;
   ["regSemovi", "regSaf"].forEach(k => { const i = $("#" + k); if (document.activeElement !== i) i.value = o[k] ?? ""; });
+  const rt = $("#regTurnos");
+  if (document.activeElement !== rt) rt.value = P.turnosPlan != null ? P.turnosPlan : "";
   const rf = $("#regFila");
   if (document.activeElement !== rf) rf.value = f && f.v != null ? f.v : "";
   $("#regFilaS").textContent = f && f.v != null ? `actualizado ${hhmm(f.t)}${f.por ? ` · ${ROLES[f.por] || f.por}` : ""}` : "";
+  renderTurnosEstado(all);
 }
 
 function renderRes(all, canc) {
@@ -1109,6 +1164,7 @@ $("#cList").addEventListener("click", async e => {
   if (!role) return;
   store.set(FECHA, `ofi/${k}`, e.target.value === "" ? null : num(e.target.value));
 });
+$("#regTurnos").onchange = e => saveTurnosPlan(e.target.value);
 $("#regFila").onchange = e => saveFila(e.target.value);
 
 /* ---------- general ---------- */
@@ -1127,13 +1183,19 @@ function tickKey() {
   }).join("|") : "";
   return VIEW === "proy" ? `proy:${min}:${repKey}` : `${ch}:${repKey}`;
 }
+let lastMin = -1;
 function tick() {
-  $("#clock").textContent = now().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+  const n = now(), min = n.getHours() * 60 + n.getMinutes();
+  $("#clock").textContent = n.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
   if (Corte.dateKey() !== FECHA) { location.reload(); return; }
   const k = tickKey();
   if (k !== lastTickKey && $("#sheetBg").classList.contains("hidden")) {
     lastTickKey = k;
+    lastMin = min;
     render();
+  } else if (min !== lastMin) {
+    lastMin = min;
+    if (role && VIEW !== "proy" && $("#sheetBg").classList.contains("hidden")) renderTurnosEstado(marks(DAY));
   }
 }
 
