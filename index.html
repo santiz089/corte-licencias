@@ -127,16 +127,7 @@
   .tag button{border:0;background:transparent;color:inherit;font-weight:800;opacity:.75;padding:4px 6px;margin-right:-4px;font-size:14px}
   .msg{font-size:13px;color:var(--muted);min-height:18px;margin-top:6px} .msg.bad{color:var(--warm)} .msg.ok{color:var(--verde)}
 
-  /* ----- Oficial ----- */
-  .cnt{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:620px){.cnt{grid-template-columns:1fr}}
-  .cbox{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:rgba(0,0,0,.22)}
-  .cbox.sig{border-color:rgba(43,228,242,.5);background:rgba(43,228,242,.06)}
-  .cbox .l{font-size:13px;color:var(--muted);font-weight:600}
-  .cbox .v{font-family:var(--font-d);font-size:44px;font-weight:800}
-  .cbox.sig .v{color:var(--neon)}
-  .cbox .bb{display:flex;gap:8px;justify-content:center;margin-top:8px}
-  .cbox .plus{background:var(--neon);color:#081018;border:0;border-radius:12px;padding:14px 22px;font-weight:800;font-size:18px}
-  .cbox .minus{border:1px solid var(--line);background:transparent;border-radius:12px;padding:14px 16px;font-weight:800}
+  /* ----- Resumen ----- */
   table.res{width:100%;border-collapse:collapse;font-size:13.5px}
   table.res td,table.res th{padding:6px;border-bottom:1px solid var(--line);text-align:center}
   table.res th{color:var(--muted);font-size:12px;font-weight:600} table.res td:first-child,table.res th:first-child{text-align:left}
@@ -213,7 +204,6 @@
   <div class="hr">
     <button class="chip" data-role="V1">Luis</button>
     <button class="chip" data-role="V2">Itzel</button>
-    <button class="chip" data-role="OF">Oficial</button>
     <button class="chip proy" id="bProy">📈 Proyección</button>
     <button class="btn-corte" id="bCorte">Mostrar Corte Final</button>
     <span class="conn"><span class="dot" id="dot"></span><span id="connTxt">conectando…</span></span>
@@ -231,9 +221,9 @@
 </section>
 
 <main id="app" class="hidden">
-  <div class="banner hidden" id="demo">Modo demostración: los datos se guardan solo en este navegador. Pega tu configuración de Firebase en <b>config.js</b> para usarlo entre los tres.</div>
+  <div class="banner hidden" id="demo">Modo demostración: los datos se guardan solo en este navegador. Pega tu configuración de Firebase en <b>config.js</b> para usarlo entre los dos.</div>
   <div class="aviso hidden" id="aviso"></div>
-  <div class="card" id="pick"><h2>¿Dónde estás hoy?</h2><div class="msg">Elige arriba tu lugar: Ventanilla 1, Ventanilla 2 u Oficial. El equipo lo recuerda.</div></div>
+  <div class="card" id="pick"><h2>¿Dónde estás hoy?</h2><div class="msg">Elige arriba tu lugar: Luis (Ventanilla 1) o Itzel (Ventanilla 2). El equipo lo recuerda.</div></div>
 
   <!-- ================= VENTANILLA ================= -->
   <section id="vVent" class="hidden" style="display:grid;gap:14px">
@@ -273,43 +263,18 @@
     </div>
   </section>
 
-  <!-- ================= OFICIAL: TURNOS ================= -->
-  <section class="card hidden" id="vOfiTurnos">
-    <h2>Turnos sin cita en tiempo real <small>Se actualiza solo con lo que registran las ventanillas (HS / MS)</small></h2>
-    <div class="cnt">
-      <div class="cbox"><div class="l">Turno actual (último)</div><div class="v" id="tOfiActual">—</div><div class="msg" id="tOfiMeta">Aún no inicia</div></div>
-      <div class="cbox sig"><div class="l">Siguiente turno</div><div class="v" id="tOfiSig">#1</div><div class="msg" id="tOfiSub">0 atendidos sin cita · 0 saltados</div></div>
-    </div>
-    <div class="turnos-btns" style="margin-top:12px;justify-content:flex-end">
-      <button class="mini yel" id="bSaltarOfi" data-saltar>Saltar turno #1</button>
-      <button class="mini hidden" id="bDeshSaltarOfi" data-desh-saltar>Deshacer salto</button>
-    </div>
-  </section>
-
   <!-- ================= CITAS Y PERSONAS EN FILA ================= -->
   <section class="card hidden" id="vCitasFila">
-    <h2 id="citasFilaHdr">Citas del día y personas en fila <small>Citas registradas (SEMOVI / SAF) y fila actual</small></h2>
+    <h2>Citas del día y personas en fila <small>Citas registradas (SEMOVI / SAF) y fila actual</small></h2>
     <div class="frow ofi-citas">
-      <label class="only-oper" style="width:auto" for="regSemovi">Citas SEMOVI</label>
-      <input class="in only-oper" id="regSemovi" inputmode="numeric" style="width:86px">
-      <label class="only-oper" style="width:auto" for="regSaf">Citas SAF / Finanzas</label>
-      <input class="in only-oper" id="regSaf" inputmode="numeric" style="width:86px">
+      <label style="width:auto" for="regSemovi">Citas SEMOVI</label>
+      <input class="in" id="regSemovi" inputmode="numeric" style="width:86px">
+      <label style="width:auto" for="regSaf">Citas SAF / Finanzas</label>
+      <input class="in" id="regSaf" inputmode="numeric" style="width:86px">
       <label style="width:auto" for="regFila">Personas en fila</label>
       <input class="in" id="regFila" inputmode="numeric" style="width:86px" placeholder="?">
       <span class="msg" id="regFilaS" style="margin:0"></span>
     </div>
-  </section>
-
-  <!-- ================= OFICIAL: CITAS QUE LLEGARON ================= -->
-  <section class="card hidden" id="vOfiCitas">
-    <h2>Citas que llegaron <small>Un toque por cada persona con cita</small></h2>
-    <div class="cnt">
-      <div class="cbox"><div class="l">Cita SEMOVI</div><div class="v" id="nSemovi">0</div><div class="msg" id="pSemovi"></div>
-        <div class="bb"><button class="minus" data-menos="semovi">− 1</button><button class="plus" data-mas="semovi">+ Llegó</button></div></div>
-      <div class="cbox"><div class="l">Cita Finanzas</div><div class="v" id="nSaf">0</div><div class="msg" id="pSaf"></div>
-        <div class="bb"><button class="minus" data-menos="saf">− 1</button><button class="plus" data-mas="saf">+ Llegó</button></div></div>
-    </div>
-    <div class="msg" id="cruce"></div>
   </section>
 
   <!-- ================= PROYECCIÓN (todos) ================= -->
@@ -411,7 +376,7 @@ const TR = Object.fromEntries(TRAMITES.map(t => [t.c, t]));
 const PERSONAS = [["HC", "Hombre con cita"], ["HS", "Hombre sin cita"], ["MC", "Mujer con cita"], ["MS", "Mujer sin cita"]];
 const HORAS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; // mismas horas que el Módulo 1
 const CASILLAS = 12;
-const ROLES = { V1: "Luis", V2: "Itzel", OF: "Oficial" };
+const ROLES = { V1: "Luis", V2: "Itzel" };
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const num = v => { const n = parseInt(String(v ?? "").replace(/\D/g, ""), 10); return Number.isFinite(n) ? n : 0; };
@@ -423,6 +388,7 @@ const curHour = () => now().getHours();
 
 const FECHA = Corte.dateKey();
 let store, DAY = {}, role = Corte.lsGet("corte-role", null), cColor = null;
+if (role !== "V1" && role !== "V2") role = null;
 
 function syncAvisoTop() {
   const h = $("header");
@@ -476,12 +442,6 @@ function renderTurnos(all) {
   $("#tVentMeta").textContent = t.meta;
   $("#tVentSig").textContent = sigTxt;
   $("#tVentSub").textContent = t.sub;
-
-  // Oficial
-  $("#tOfiActual").textContent = actTxt;
-  $("#tOfiMeta").textContent = t.meta;
-  $("#tOfiSig").textContent = sigTxt;
-  $("#tOfiSub").textContent = `${t.atendidos} ${t.atendidos === 1 ? "atendido" : "atendidos"} sin cita · ${t.saltados.length} ${t.saltados.length === 1 ? "saltado" : "saltados"}`;
 
   // Botones Saltar / Deshacer salto (sin interrumpir confirmación de doble toque)
   $$("[data-saltar]").forEach(b => {
@@ -759,14 +719,11 @@ function renderSeg() { $$(".seg button").forEach(b => b.classList.toggle("sel", 
 function render() {
   lastTickKey = tickKey();
   const proy = VIEW === "proy";
-  const isOper = role === "V1" || role === "V2";
   $("#pick").classList.toggle("hidden", proy || !!role);
-  $("#vVent").classList.toggle("hidden", proy || !isOper);
-  $("#vOfiTurnos").classList.toggle("hidden", proy || role !== "OF");
+  $("#vVent").classList.toggle("hidden", proy || !role);
   $("#vCitasFila").classList.toggle("hidden", proy || !role);
-  $("#vOfiCitas").classList.toggle("hidden", proy || role !== "OF");
-  $("#vRes").classList.toggle("hidden", proy || !isOper);
-  $("#vRep").classList.toggle("hidden", proy || !isOper);
+  $("#vRes").classList.toggle("hidden", proy || !role);
+  $("#vRep").classList.toggle("hidden", proy || !role);
   $("#vProy").classList.toggle("hidden", !proy);
   $$(".chip[data-role]").forEach(c => c.classList.toggle("sel", !proy && c.dataset.role === role));
   $("#bProy").classList.toggle("sel", proy);
@@ -774,17 +731,20 @@ function render() {
   const canc = Object.entries(DAY.canc || {});
   if (proy) {
     renderProy(all, canc);   // los campos con el cursor no se sobrescriben
-    if (isOper && !document.querySelector("#repBox input:focus")) renderRep(all);   // el aviso de reportes sigue funcionando para operadores
-    else if (!isOper) $("#aviso").className = "aviso hidden";
+    if (role && !document.querySelector("#repBox input:focus")) renderRep(all);
+    else if (!role) $("#aviso").className = "aviso hidden";
     syncAvisoTop();
     return;
   }
-  if (role) { renderTurnos(all); renderCitasFila(); }
-  if (isOper) renderVent(all, canc);
-  if (role === "OF") renderOfi(all);
-  if (isOper && $("#vRes").open) renderRes(all, canc);
-  if (isOper && !document.querySelector("#repBox input:focus")) renderRep(all);
-  else if (!isOper) $("#aviso").className = "aviso hidden";
+  if (role) {
+    renderTurnos(all);
+    renderCitasFila();
+    renderVent(all, canc);
+    if ($("#vRes").open) renderRes(all, canc);
+    if (!document.querySelector("#repBox input:focus")) renderRep(all);
+  } else {
+    $("#aviso").className = "aviso hidden";
+  }
   syncAvisoTop();
 }
 
@@ -840,25 +800,10 @@ function renderVent(all, canc) {
 
 function renderCitasFila() {
   const o = DAY.ofi || {}, f = (DAY.proy || {}).fila;
-  const ofi = role === "OF";
-  $("#citasFilaHdr").innerHTML = ofi
-    ? `Personas en fila (afuera) <small>Se sincroniza con el cálculo de turnos y el reporte de las 9:00 am</small>`
-    : `Citas del día y personas en fila <small>Citas registradas (SEMOVI / SAF) y fila actual</small>`;
-  $$(".only-oper").forEach(el => el.classList.toggle("hidden", ofi));
   ["regSemovi", "regSaf"].forEach(k => { const i = $("#" + k); if (document.activeElement !== i) i.value = o[k] ?? ""; });
   const rf = $("#regFila");
   if (document.activeElement !== rf) rf.value = f && f.v != null ? f.v : "";
   $("#regFilaS").textContent = f && f.v != null ? `actualizado ${hhmm(f.t)}${f.por ? ` · ${ROLES[f.por] || f.por}` : ""}` : "";
-}
-
-function renderOfi(all) {
-  const o = DAY.ofi || {}, lleg = Object.values(o.llegadas || {});
-  const nS = lleg.filter(x => x.f === "semovi").length, nF = lleg.filter(x => x.f === "saf").length;
-  $("#nSemovi").textContent = nS; $("#nSaf").textContent = nF;
-  $("#pSemovi").textContent = o.regSemovi != null ? `de ${o.regSemovi} registradas` : "";
-  $("#pSaf").textContent = o.regSaf != null ? `de ${o.regSaf} registradas` : "";
-  const conCita = all.filter(m => m.p === "HC" || m.p === "MC").length;
-  $("#cruce").textContent = `Las ventanillas han marcado ${conCita} licencias con cita; aquí van ${nS + nF} citas que llegaron.` + (conCita !== nS + nF ? " (La diferencia puede ser gente en espera o una marca por corregir.)" : " ✔");
 }
 
 function renderRes(all, canc) {
@@ -1159,17 +1104,12 @@ $("#cList").addEventListener("click", async e => {
   await store.remove(FECHA, `canc/${b.dataset.delc}`);
 });
 
-/* ---------- citas, fila y oficial ---------- */
+/* ---------- citas y fila ---------- */
 ["regSemovi", "regSaf"].forEach(k => $("#" + k).onchange = e => {
-  if (role !== "V1" && role !== "V2") return;
+  if (!role) return;
   store.set(FECHA, `ofi/${k}`, e.target.value === "" ? null : num(e.target.value));
 });
 $("#regFila").onchange = e => saveFila(e.target.value);
-$$("[data-mas]").forEach(b => b.onclick = () => store.push(FECHA, "ofi/llegadas", { f: b.dataset.mas, t: Date.now() }));
-$$("[data-menos]").forEach(b => b.onclick = async () => {
-  const ll = Object.entries((DAY.ofi || {}).llegadas || {}).filter(([, x]) => x.f === b.dataset.menos).sort((a, c) => a[0] < c[0] ? 1 : -1);
-  if (ll.length) await store.remove(FECHA, `ofi/llegadas/${ll[0][0]}`);
-});
 
 /* ---------- general ---------- */
 function msg(sel, t, cls = "") { const m = $(sel); m.textContent = t; m.className = "msg " + cls; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ""; m.className = "msg"; }, 6000); }
@@ -1181,8 +1121,7 @@ function scrollToNow() {
 }
 function tickKey() {
   const n = now(), ch = n.getHours(), min = ch * 60 + n.getMinutes();
-  const isOper = role === "V1" || role === "V2";
-  const repKey = isOper ? REPORTES.map(r => {
+  const repKey = role ? REPORTES.map(r => {
     const est = estadoReporte(r);
     return est === "activo" ? `${r.k}:activo:${r.h * 60 - min}` : `${r.k}:${est}`;
   }).join("|") : "";
