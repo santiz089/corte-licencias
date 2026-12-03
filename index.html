@@ -176,6 +176,14 @@
   .al{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;font-size:13.5px;line-height:1.4;border:1px solid var(--line);background:rgba(0,0,0,.2)}
   .al.bad{border-color:rgba(255,61,112,.55);background:rgba(255,61,112,.08)} .al.warn{border-color:rgba(255,194,46,.55);background:rgba(255,194,46,.07)} .al.ok{border-color:rgba(23,232,164,.5);background:rgba(23,232,164,.07)}
   .comidas-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+  .params-grid{display:grid;gap:10px;margin-bottom:12px}
+  .param-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+  .param-row .lbl-p{font-size:13px;font-weight:700;color:var(--ink)}
+  .param-row .help{font-size:12px;color:var(--muted)}
+  .seg.sis button{padding:7px 11px;min-height:36px;font-size:12.5px}
+  .seg.sis button.sel.normal{background:var(--verde);color:#062016}
+  .seg.sis button.sel.lento{background:var(--yellow);color:#1f1500}
+  .seg.sis button.sel.muy_lento{background:var(--warm);color:#fff}
   .sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;user-select:none}
   .sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .15s;flex-shrink:0}
   .sw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -301,23 +309,45 @@
       <h2><span>Proyección del día</span>
         <span class="frow" style="margin:0"><label style="width:auto">Meta del día</label><input class="in" id="pMeta" inputmode="numeric" style="width:80px;text-align:center">
         <button class="mini" id="bVolver">← Volver a la captura</button></span></h2>
-      <div class="comidas-bar">
-        <label class="sw"><input type="checkbox" id="pComidasOn"><span>Modo Comidas <small style="color:var(--muted);font-weight:500">(fin de semana / festivo · 1 h c/u)</small></span></label>
-        <div class="comidas-times hidden" id="pComidasBox">
-          <label for="pComV2">Itzel (V2)</label>
-          <input class="in" type="time" id="pComV2" step="1800">
-          <small id="pComV2Fin" style="color:var(--muted);font-size:12px"></small>
-          <label for="pComV1">Luis (V1)</label>
-          <input class="in" type="time" id="pComV1" step="1800">
-          <small id="pComV1Fin" style="color:var(--muted);font-size:12px"></small>
+      <div class="params-grid">
+        <div class="param-row">
+          <label class="sw"><input type="checkbox" id="pComidasOn"><span>Modo Comidas <small style="color:var(--muted);font-weight:500">(fin de semana / festivo · 1 h c/u)</small></span></label>
+          <div class="comidas-times hidden" id="pComidasBox">
+            <label for="pComV2">Itzel (V2)</label>
+            <input class="in" type="time" id="pComV2" step="1800">
+            <small id="pComV2Fin" style="color:var(--muted);font-size:12px"></small>
+            <label for="pComV1">Luis (V1)</label>
+            <input class="in" type="time" id="pComV1" step="1800">
+            <small id="pComV1Fin" style="color:var(--muted);font-size:12px"></small>
+          </div>
         </div>
+
+        <div class="param-row">
+          <span class="lbl-p">Citas SAF válidas estimadas</span>
+          <input class="in" id="pSafValidas" inputmode="numeric" style="width:82px;text-align:center" placeholder="0">
+          <button class="mini yel" id="bSafRech">+1 SAF rechazada</button>
+          <span class="help" id="pSafHelp"></span>
+        </div>
+
+        <div class="param-row">
+          <span class="lbl-p">Estado del sistema</span>
+          <div class="seg sis" id="pSisSeg">
+            <button data-sis="normal" class="normal">Normal (5%)</button>
+            <button data-sis="lento" class="lento">Lento (15%)</button>
+            <button data-sis="muy_lento" class="muy_lento">Muy lento (25%)</button>
+          </div>
+          <button class="mini warn" id="bPausaSis">⏸ Sistema caído</button>
+          <label class="help" for="pMinPerdidos">Min. perdidos</label>
+          <input class="in" id="pMinPerdidos" inputmode="numeric" style="width:68px;text-align:center" value="0">
+        </div>
+        <div class="al bad hidden" id="pSisBanner"></div>
       </div>
       <div class="pk">
         <div class="stat"><div class="l">Licencias hasta ahora</div><div class="v" id="pLic">0</div><div class="s" id="pLicS"></div></div>
         <div class="stat"><div class="l">Ritmo real</div><div class="v" id="pRitmo">—</div><div class="s" id="pRitmoS"></div></div>
         <div class="stat" id="pProyBox"><div class="l">Proyección a las 20:30</div><div class="v" id="pProy">—</div><div class="s" id="pProyS"></div></div>
         <div class="stat"><div class="l">Ritmo necesario para la meta</div><div class="v" id="pNec">—</div><div class="s" id="pNecS"></div></div>
-        <div class="stat hero"><div class="l">Turnos sin cita que caben</div><div class="v" id="pTurnos">—</div><div class="s">fichas hasta 20:00 (20:00–20:30 cierre)</div></div>
+        <div class="stat hero"><div class="l">Turnos sin cita nuevos</div><div class="v" id="pTurnos">—</div><div class="s" id="pTurnosS">fichas hasta 20:00 (20:00–20:30 colchón)</div></div>
       </div>
     </div>
 
@@ -351,8 +381,9 @@
     </div>
 
     <div class="card">
-      <h2>Sugerencia de fichas sin cita por franja horaria <small id="pFranjasMeta">corte de citación a las 19:00 · 20:00–20:30 cuadre</small></h2>
+      <h2><span>Plan de turnos por hora (Ronda 11:00 am)</span><button class="mini ok" id="bFijarPlan">📌 Fijar total como turnos del día</button></h2>
       <div class="al warn hidden" id="pFranjasAviso" style="margin-bottom:10px"></div>
+      <div class="msg" id="pFranjasMeta" style="margin-top:0;margin-bottom:8px"></div>
       <div class="grid-wrap"><table class="res franjas" id="pFranjas"></table></div>
     </div>
 
@@ -494,13 +525,14 @@ function renderTurnos(all) {
    PROYECCIÓN: ritmo real, proyección a las 20:30, turnos que caben
    ============================================================ */
 const INICIO = 9 * 60;            // inicio de operaciones
-const LIMITE_FICHAS = 20 * 60;    // corte para asignar nuevas fichas (20:00-20:30 cierre)
-const CORTE_CITACION = 19 * 60;   // último bloque sugerido para citar sin cita
-const CIERRE = 20 * 60 + 30;      // última licencia del día
+const FIN_LICENCIAS = 20 * 60;    // fin ideal de licencias (20:00-20:30 colchón cierre)
+const CIERRE = 20 * 60 + 30;      // última hora límite antes de cuadre 20:30-20:35
 const META_DEF = 130;             // meta por defecto (se cambia en el apartado)
 const RITMO_BASE = 10;            // licencias/hora mientras no hay datos suficientes
-const MARGEN = 0.05;              // 5 % para trámites que se complican
 const COMIDAS_DEF = { activo: false, v2Ini: "15:30", v1Ini: "16:30" };
+const SIS_DEF = { estado: "normal", pausaInicio: null, minPerdidos: 0 };
+const SIS_MARGEN = { normal: 0.05, lento: 0.15, muy_lento: 0.25 };
+const SIS_LABEL = { normal: "Normal (5%)", lento: "Lento (15%)", muy_lento: "Muy lento (25%)" };
 let VIEW = Corte.lsGet("corte-view", "captura");
 
 const fmtMin = m => { m = Math.round(m); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
@@ -513,6 +545,15 @@ function getComidasCfg() {
     activo: !!c.activo,
     v2Ini: /^\d{2}:\d{2}$/.test(c.v2Ini || "") ? c.v2Ini : COMIDAS_DEF.v2Ini,
     v1Ini: /^\d{2}:\d{2}$/.test(c.v1Ini || "") ? c.v1Ini : COMIDAS_DEF.v1Ini
+  };
+}
+
+function getSistemaCfg() {
+  const s = (DAY.proy || {}).sistema || {};
+  return {
+    estado: SIS_MARGEN[s.estado] != null ? s.estado : SIS_DEF.estado,
+    pausaInicio: s.pausaInicio ? Number(s.pausaInicio) : null,
+    minPerdidos: num(s.minPerdidos)
   };
 }
 
@@ -532,33 +573,44 @@ function proyData(all) {
   const P = DAY.proy || {};
   const meta = num(P.meta) || META_DEF;
   const comidas = getComidasCfg();
+  const sis = getSistemaCfg();
   const total = all.length;
+
+  const minPausaActiva = sis.pausaInicio ? Math.max(0, (now().getTime() - sis.pausaInicio) / 60000) : 0;
+  const minCaida = sis.minPerdidos + minPausaActiva;
   const hTrans = (mEff - INICIO) / 60, hRest = Math.max(0, (CIERRE - mEff) / 60);
-  const hTransEff = horasEfectivas(INICIO, mEff, comidas);
-  const hRestEff = horasEfectivas(mEff, CIERRE, comidas);
-  const hFichasEff = horasEfectivas(Math.min(mEff, LIMITE_FICHAS), LIMITE_FICHAS, comidas);
-  const confiable = hTrans >= 1 && total >= 5;
+  const hTransEff = Math.max(0, horasEfectivas(INICIO, mEff, comidas) - (minCaida / 60));
+  const hRestCierre = horasEfectivas(mEff, CIERRE, comidas);
+  const hRestLic = horasEfectivas(Math.min(mEff, FIN_LICENCIAS), FIN_LICENCIAS, comidas);
+
+  const confiable = hTransEff >= 1.5 && total >= 8;
   const ritmo = (confiable && hTransEff > 0) ? total / hTransEff : RITMO_BASE;
-  const proyeccion = Math.round(total + ritmo * hRestEff);
-  const necesario = hRestEff > 0 ? Math.max(0, meta - total) / hRestEff : null;
+  const proyeccion = Math.round(total + ritmo * hRestCierre);
+  const necesario = hRestCierre > 0 ? Math.max(0, meta - total) / hRestCierre : null;
 
-  // capacidad asignable de nuevas fichas hasta las 20:00 (20:00-20:30 reservado cierre/cuadre)
-  const caben = Math.floor(ritmo * hFichasEff);
+  // capacidad asignable de fichas hasta las 20:00 (20:00-20:30 colchón exclusivo de rezagos y cuadre)
+  const caben = Math.floor(ritmo * hRestLic);
+  const margenPct = SIS_MARGEN[sis.estado];
+  const margen = Math.ceil(caben * margenPct);
+  const capUtil = Math.max(0, caben - margen);
 
-  // personas en fila (lo último que se capturó, en Proyección o en un reporte)
+  // personas en fila (alerta de saturación instantánea y reportes, sin doble resta en capacidad del día)
   const fila = P.fila && P.fila.v != null ? P.fila : null;
 
-  // citas que faltan por llegar = registradas − llegadas
+  // citas válidas que faltan por atender
   const o = DAY.ofi || {}, lleg = Object.values(o.llegadas || {});
   const regS = num(o.regSemovi), regF = num(o.regSaf);
+  const safValidas = P.safValidas != null ? num(P.safValidas) : null;
+  const safEfectivas = safValidas != null ? Math.min(regF, safValidas) : regF;
   const lS = lleg.filter(x => x.f === "semovi").length, lF = lleg.filter(x => x.f === "saf").length;
-  const porLlegar = Math.max(0, regS - lS) + Math.max(0, regF - lF);
-  const margen = Math.ceil(caben * MARGEN);
-  const capUtil = Math.max(0, caben - margen);
-  const turnos = Math.max(0, capUtil - (fila ? fila.v : 0) - porLlegar);
+  const porLlegarS = Math.max(0, regS - lS), porLlegarF = Math.max(0, safEfectivas - lF);
+  const porLlegar = porLlegarS + porLlegarF;
+
+  const turnosRestantesCap = Math.max(0, capUtil - porLlegar);
   const turnosPlan = P.turnosPlan != null ? num(P.turnosPlan) : null;
   const tActual = all.filter(x => x.p === "HS" || x.p === "MS").length + Object.keys((DAY.turnos || {}).saltados || {}).length;
   const turnosPend = turnosPlan != null ? Math.max(0, turnosPlan - tActual) : null;
+  const turnosNuevos = turnosPend != null ? Math.max(0, turnosRestantesCap - turnosPend) : turnosRestantesCap;
   const demandaPlan = turnosPend != null ? porLlegar + turnosPend : null;
   const holguraPlan = demandaPlan != null ? capUtil - demandaPlan : null;
 
@@ -567,33 +619,36 @@ function proyData(all) {
   const ch = Math.floor(m / 60);
   const prev = porHora.find(x => x.h === ch - 1);
 
-  return { m, mEff, meta, comidas, total, hTrans, hRest, hTransEff, hRestEff, hFichasEff,
+  return { m, mEff, meta, comidas, sis, minPausaActiva, minCaida, total,
+           hTrans, hRest, hTransEff, hRestCierre, hRestLic,
            confiable, ritmo, caben, proyeccion, necesario, fila,
-           regS, regF, lS, lF, porLlegar, margen, capUtil, turnos, turnosPlan, tActual, turnosPend, demandaPlan, holguraPlan,
+           regS, regF, safValidas, safEfectivas, lS, lF, porLlegarS, porLlegarF, porLlegar,
+           margenPct, margen, capUtil, turnosRestantesCap, turnosNuevos, turnos: turnosNuevos,
+           turnosPlan, tActual, turnosPend, demandaPlan, holguraPlan,
            porHora, ch, prev, terminado: m >= CIERRE, antes: m < INICIO };
 }
 
 function evalTurnosPlan(d) {
   if (d.turnosPlan == null) {
     if (!d.regS && !d.regF) return null;
-    return ["", "ℹ️", "Captura cuántos turnos sin cita piensan dar hoy para analizar si alcanzan junto con las citas registradas."];
+    return ["", "ℹ️", "Captura cuántos turnos sin cita piensan dar hoy para analizar si alcanzan junto con las citas válidas."];
   }
   const extra = (d.tActual > d.turnosPlan ? ` Ya van en el turno #${d.tActual} (supera los ${d.turnosPlan} planeados).` : "")
-    + (!d.confiable && !d.terminado ? ` [Ritmo base ${RITMO_BASE}/h hasta tener 1 h y 5 licencias.]` : "");
+    + (!d.confiable && !d.terminado ? ` [Preliminar con ritmo base ${RITMO_BASE}/h hasta calibrar a las 11:00 am.]` : "");
   if (d.terminado) {
     return d.demandaPlan > 0
       ? ["bad", "⛔", `Jornada cerrada (20:30): quedaron ${d.demandaPlan} por atender (${d.porLlegar} citas y ${d.turnosPend} turnos sin cita).${extra}`]
       : ["ok", "✅", `Jornada cerrada (20:30): se cubrieron las citas y los ${d.turnosPlan} turnos sin cita planeados.${extra}`];
   }
-  const base = `Faltan ${d.demandaPlan} por atender (${d.porLlegar} citas + ${d.turnosPend} turnos) y caben ≈ ${d.capUtil} útiles al ritmo de ${d.ritmo.toFixed(1)}/h.`;
+  const base = `Faltan ${d.demandaPlan} por atender (${d.porLlegar} citas válidas + ${d.turnosPend} turnos) y caben ≈ ${d.capUtil} útiles hasta las 20:00 (${d.ritmo.toFixed(1)}/h).`;
   if (d.holguraPlan < 0) {
     const exc = -d.holguraPlan;
-    return ["bad", "⛔", `Se excede por ${exc} ${exc === 1 ? "persona" : "personas"}. ${base} Ya no otorgar más turnos sin cita o habrá gente sin atender a las 20:30.${extra}`];
+    return ["bad", "⛔", `Se excede por ${exc} ${exc === 1 ? "persona" : "personas"}. ${base} Ya no otorgar más turnos sin cita para no retrasar el cuadre de las 20:30.${extra}`];
   }
   if (d.holguraPlan <= 5) {
-    return ["warn", "⚠️", `En el límite: ${base} Queda margen solo para ${d.holguraPlan} más; conviene no otorgar más turnos sin cita.${extra}`];
+    return ["warn", "⚠️", `En el límite: ${base} Queda margen solo para ${d.holguraPlan} más; conviene cerrar entrega de turnos sin cita.${extra}`];
   }
-  return ["ok", "✅", `Es posible (${d.regS + d.regF} citas + ${d.turnosPlan} turnos = ${d.regS + d.regF + d.turnosPlan} hoy). ${base} Pueden otorgar hasta ≈ ${d.holguraPlan} turnos sin cita más (hasta #${d.turnosPlan + d.holguraPlan}).${extra}`];
+  return ["ok", "✅", `Es posible (${d.regS + d.safEfectivas} citas válidas + ${d.turnosPlan} turnos = ${d.regS + d.safEfectivas + d.turnosPlan} hoy). ${base} Pueden otorgar hasta ≈ ${d.holguraPlan} turnos sin cita nuevos (hasta #${d.turnosPlan + d.holguraPlan}).${extra}`];
 }
 
 /* ---------- gráfica principal (SVG); theme: "dark" en pantalla, "light" para descargar ---------- */
@@ -628,8 +683,9 @@ function chartSVG(d, theme = "dark", W = 900, H = 380) {
       s += `<text x="${lblX}" y="${pad.t + 12}" font-size="10.5" font-weight="700" fill="${L ? "rgba(180,83,9,.75)" : "rgba(255,194,46,.75)"}" ${f}>Comidas</text>`;
     }
   }
-  // línea de la última licencia
-  s += `<line x1="${X(CIERRE)}" x2="${X(CIERRE)}" y1="${pad.t}" y2="${H - pad.b}" stroke="${C.muted}" stroke-dasharray="2 4"/><text x="${X(CIERRE) + 4}" y="${H - pad.b - 6}" font-size="10.5" fill="${C.muted}" ${f}>20:30</text>`;
+  // líneas de fin de licencias (20:00) y cuadre (20:30)
+  s += `<line x1="${X(FIN_LICENCIAS)}" x2="${X(FIN_LICENCIAS)}" y1="${pad.t}" y2="${H - pad.b}" stroke="${C.muted}" stroke-dasharray="3 4"/><text x="${X(FIN_LICENCIAS) - 4}" y="${pad.t + 12}" text-anchor="end" font-size="10.5" fill="${C.muted}" ${f}>20:00 Fin lic.</text>`;
+  s += `<line x1="${X(CIERRE)}" x2="${X(CIERRE)}" y1="${pad.t}" y2="${H - pad.b}" stroke="${C.muted}" stroke-dasharray="2 4"/><text x="${X(CIERRE) + 4}" y="${H - pad.b - 6}" font-size="10.5" fill="${C.muted}" ${f}>20:30 Cuadre</text>`;
   // meta
   s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(d.meta)}" y2="${Y(d.meta)}" stroke="${C.meta}" stroke-width="1.6" stroke-dasharray="6 5"/>`;
   s += `<text x="${pad.l + 6}" y="${Y(d.meta) - 7}" font-size="12" font-weight="700" fill="${C.meta}" ${f}>Meta: ${d.meta}</text>`;
@@ -706,44 +762,47 @@ function barsSVG(d, W = 520, H = 200) {
   return s + `</svg>`;
 }
 
+let lastPlanTotal = 0;
 function renderFranjas(all, d) {
-  const esPrelim = d.m < 11 * 60 || d.total < 5;
+  const esPrelim = d.m < 11 * 60 || !d.confiable;
   const ritmoTabla = esPrelim ? RITMO_BASE : d.ritmo;
-  const cabenTabla = Math.floor(ritmoTabla * d.hFichasEff);
-  const margenTabla = Math.ceil(cabenTabla * MARGEN);
+  const cabenTabla = Math.floor(ritmoTabla * d.hRestLic);
+  const margenTabla = Math.ceil(cabenTabla * d.margenPct);
   const capUtilTabla = Math.max(0, cabenTabla - margenTabla);
-  const turnosTabla = Math.max(0, capUtilTabla - (d.fila ? d.fila.v : 0) - d.porLlegar);
-  const totalFichas = d.m >= CORTE_CITACION ? 0 : (d.turnosPlan != null ? d.turnosPend : turnosTabla);
+  const totalFichas = d.m >= FIN_LICENCIAS ? 0 : Math.max(0, capUtilTabla - d.porLlegar);
+  lastPlanTotal = d.tActual + totalFichas;
 
-  // franjas desde la hora actual hasta las 19:00
+  // bloques de 1 h desde la hora actual hasta las 20:00
   const slots = [];
-  if (d.m < CORTE_CITACION) {
+  if (d.m < FIN_LICENCIAS) {
     const hIni = Math.max(9, Math.floor(d.mEff / 60));
-    for (let h = hIni; h < 19; h++) {
+    for (let h = hIni; h < 20; h++) {
       const sIni = Math.max(h * 60, d.mEff), sFin = (h + 1) * 60;
       if (sFin <= sIni) continue;
-      const eff = horasEfectivas(sIni, sFin, d.comidas);
+      const hEff = horasEfectivas(sIni, sFin, d.comidas);
       const clock = (sFin - sIni) / 60;
-      const cap = ritmoTabla * eff;
-      let opTxt = "2", opCls = "op2";
-      if (eff <= 1e-6) { opTxt = "0 (comidas)"; opCls = "op0"; }
-      else if (eff < clock - 1e-6) {
-        opTxt = Math.abs(eff - clock * 0.5) < 1e-6 ? "1 (comida)" : "1–2 (comida)";
+      const cap = ritmoTabla * hEff * (1 - d.margenPct);
+      let opTxt = "2 ops", opCls = "op2";
+      if (hEff <= 1e-6) { opTxt = "0 ops · comidas"; opCls = "op0"; }
+      else if (hEff < clock - 1e-6) {
+        opTxt = Math.abs(hEff - clock * 0.5) < 1e-6 ? "1 op · comida" : "Mixta";
         opCls = "op1";
       }
-      slots.push({
-        label: sIni > h * 60 ? `${fmtMin(sIni)}–${h + 1}:00` : `${h}:00–${h + 1}:00`,
-        opTxt, opCls, cap, fichas: 0
-      });
+      slots.push({ h, sIni, sFin, hEff, opTxt, opCls, cap, libres: 0, fichas: 0 });
     }
   }
 
-  // distribución proporcional por capacidad efectiva (resto mayor)
-  const sumCap = slots.reduce((acc, s) => acc + s.cap, 0);
-  if (sumCap > 0 && totalFichas > 0) {
+  // estimar citas válidas por bloque proporcional a hEff y asignar fichas por restos mayores (Hamilton)
+  const sumHEff = slots.reduce((acc, s) => acc + s.hEff, 0);
+  for (const s of slots) {
+    const citasBloque = sumHEff > 0 ? d.porLlegar * (s.hEff / sumHEff) : 0;
+    s.libres = Math.max(0, s.cap - citasBloque);
+  }
+  const sumLibres = slots.reduce((acc, s) => acc + s.libres, 0);
+  if (sumLibres > 0 && totalFichas > 0) {
     let usados = 0;
     const rems = slots.map((s, idx) => {
-      const exact = totalFichas * (s.cap / sumCap);
+      const exact = totalFichas * (s.libres / sumLibres);
       s.fichas = Math.floor(exact);
       usados += s.fichas;
       return { idx, rem: exact - s.fichas };
@@ -751,40 +810,53 @@ function renderFranjas(all, d) {
     for (let i = 0; i < totalFichas - usados; i++) slots[rems[i].idx].fichas++;
   }
 
-  // rangos de turnos a partir del siguiente sin cita
+  // numeración consecutiva arrancando en #siguiente, diferenciando Ronda 1 vs Ronda 2
   let cursor = infoTurnos(all).siguiente;
+  const finRonda1 = d.turnosPlan != null && d.turnosPend > 0 ? d.tActual + d.turnosPend : null;
+  const fmtRange = (a, b) => (a === b ? `#${a}` : `#${a} al #${b}`);
   const rowsHtml = slots.map(s => {
+    const baseLbl = s.sIni > s.h * 60 ? `${fmtMin(s.sIni)}–${s.h + 1}:00` : `${s.h}:00–${s.h + 1}:00`;
+    const lbl = s.h === 19 && s.fichas > 0
+      ? `${baseLbl} <small style="color:var(--yellow)">· Regreso: ${s.sIni <= 19 * 60 ? "19:00 hrs" : "antes 20:00"}</small>`
+      : baseLbl;
     let rango = "—";
-    if (s.fichas === 1) { rango = `#${cursor}`; cursor += 1; }
-    else if (s.fichas > 1) { rango = `#${cursor} al #${cursor + s.fichas - 1}`; cursor += s.fichas; }
-    return `<tr><td>${s.label}</td><td><span class="badge-op ${s.opCls}">${s.opTxt}</span></td><td>≈ ${Math.round(s.cap)}</td><td><b>${s.fichas}</b></td><td>${rango}</td></tr>`;
+    if (s.fichas > 0) {
+      const a = cursor, b = cursor + s.fichas - 1;
+      cursor += s.fichas;
+      if (finRonda1 == null) {
+        rango = fmtRange(a, b);
+      } else if (b <= finRonda1) {
+        rango = `${fmtRange(a, b)} <small style="color:var(--muted)">(Ronda 1 · ya dados)</small>`;
+      } else if (a > finRonda1) {
+        rango = `${fmtRange(a, b)} <small style="color:var(--neon)">(Ronda 2 · nuevos)</small>`;
+      } else {
+        rango = `${fmtRange(a, finRonda1)} <small style="color:var(--muted)">(Ronda 1)</small> · ${fmtRange(finRonda1 + 1, b)} <small style="color:var(--neon)">(Ronda 2 · nuevos)</small>`;
+      }
+    }
+    return `<tr><td>${lbl}</td><td><span class="badge-op ${s.opCls}">${s.opTxt}</span></td><td>≈ ${Math.round(s.cap)}</td><td><b>${s.fichas}</b></td><td>${rango}</td></tr>`;
   });
 
-  if (d.m < LIMITE_FICHAS) {
-    const s19 = Math.max(CORTE_CITACION, d.mEff);
-    rowsHtml.push(`<tr class="prot"><td>${s19 > CORTE_CITACION ? `${fmtMin(s19)}–20:00` : "19:00–20:00"}</td><td>Desahogo / citas pendientes</td><td>≈ ${Math.round(ritmoTabla * horasEfectivas(s19, LIMITE_FICHAS, d.comidas))}</td><td>0</td><td>—</td></tr>`);
-  }
   if (!d.terminado) {
-    const s20 = Math.max(LIMITE_FICHAS, d.mEff);
-    rowsHtml.push(`<tr class="prot"><td>${s20 > LIMITE_FICHAS ? `${fmtMin(s20)}–20:30` : "20:00–20:30"}</td><td>Colchón de cierre y cuadre</td><td>—</td><td>0</td><td>—</td></tr>`);
+    const s20 = Math.max(FIN_LICENCIAS, d.mEff);
+    rowsHtml.push(`<tr class="prot"><td>${s20 > FIN_LICENCIAS ? `${fmtMin(s20)}–20:30` : "20:00–20:30"}</td><td colspan="2">Colchón de cierre · Cuadre 20:30–20:45</td><td>0</td><td>—</td></tr>`);
   }
 
   const av = $("#pFranjasAviso");
   if (esPrelim) {
     av.className = "al warn";
-    av.innerHTML = `<span>⚠️</span><span>Cálculo preliminar con ritmo base (${RITMO_BASE}/h). A partir de las 11:00 am se ajustará automáticamente con el ritmo real de las primeras licencias.</span>`;
-  } else if (d.turnosPlan != null && d.turnosPend > Math.max(0, capUtilTabla - d.porLlegar)) {
-    av.className = "al bad";
-    av.innerHTML = `<span>⛔</span><span>Los ${d.turnosPend} turnos pendientes del plan superan la capacidad estimada (${Math.max(0, capUtilTabla - d.porLlegar)}); evita citar más personas.</span>`;
+    av.innerHTML = `<span>⚠️</span><span>Fase Ronda 1 (preliminar con ritmo base ${RITMO_BASE}/h): entrega solo una primera ronda conservadora. A las 11:00 am se calibrará con su velocidad real para repartir el resto del día.</span>`;
   } else {
-    av.className = "al hidden";
-    av.innerHTML = "";
+    av.className = "al ok";
+    av.innerHTML = `<span>✅</span><span>Calibrado con ritmo real (${d.ritmo.toFixed(1)} lic/h efectivas): listo para otorgar la ronda definitiva de turnos con horarios de regreso.</span>`;
   }
 
-  $("#pFranjasMeta").textContent = d.m >= CORTE_CITACION
-    ? "citación cerrada (≥ 19:00) · 20:00–20:30 cuadre"
-    : `ritmo ${ritmoTabla.toFixed(1)}/h · ${totalFichas} fichas a distribuir hasta las 19:00`;
-  $("#pFranjas").innerHTML = `<tr><th>Franja horaria</th><th>Operadores activos</th><th>Capacidad aprox.</th><th>Fichas sugeridas a citar</th><th>Rango de turnos</th></tr>`
+  $("#pFranjasMeta").textContent = d.m >= FIN_LICENCIAS
+    ? "Horario de fichas cerrado (≥ 20:00) · tramo 20:00–20:30 para rezagos y cuadre."
+    : `Ritmo ${ritmoTabla.toFixed(1)}/h · margen ${Math.round(d.margenPct * 100)}% · ${totalFichas} fichas sin cita restantes hasta las 20:00 (citas válidas por llegar: ${d.porLlegar}).`;
+  const bf = $("#bFijarPlan");
+  bf.disabled = d.m >= FIN_LICENCIAS;
+  bf.textContent = d.m >= FIN_LICENCIAS ? "📌 Horario de fichas cerrado" : `📌 Fijar ${lastPlanTotal} como turnos del día`;
+  $("#pFranjas").innerHTML = `<tr><th>Franja / Regreso aprox.</th><th>Ventanillas</th><th>Capacidad útil</th><th>Fichas sin cita</th><th>Rango de turnos</th></tr>`
     + (rowsHtml.length ? rowsHtml.join("") : `<tr><td colspan="5">Jornada concluida (20:30).</td></tr>`);
 }
 
@@ -798,34 +870,62 @@ function renderProy(all, canc) {
   $("#pComV2Fin").textContent = `(${d.comidas.v2Ini}–${fmtMin(hhmmToMin(d.comidas.v2Ini) + 60)})`;
   $("#pComV1Fin").textContent = `(${d.comidas.v1Ini}–${fmtMin(hhmmToMin(d.comidas.v1Ini) + 60)})`;
 
+  // SAF válidas estimadas
+  const pSaf = $("#pSafValidas");
+  pSaf.placeholder = String(d.regF);
+  if (document.activeElement !== pSaf) pSaf.value = d.safValidas != null ? d.safValidas : "";
+  $("#bSafRech").disabled = d.regF === 0 || d.safEfectivas === 0;
+  $("#pSafHelp").textContent = `De las ${d.regF} citas SAF de lista, ¿cuántas estimas válidas? (Vacío = todas) · Atendidas: ${d.lF}/${d.safEfectivas}`;
+
+  // Estado del sistema y caídas
+  $$("#pSisSeg button").forEach(b => b.classList.toggle("sel", b.dataset.sis === d.sis.estado));
+  const bp = $("#bPausaSis");
+  bp.textContent = d.sis.pausaInicio ? "▶ Reanudar sistema" : "⏸ Sistema caído";
+  bp.className = "mini " + (d.sis.pausaInicio ? "ok" : "warn");
+  const pMin = $("#pMinPerdidos");
+  if (document.activeElement !== pMin) pMin.value = d.sis.minPerdidos;
+  const sb = $("#pSisBanner");
+  if (d.sis.pausaInicio) {
+    sb.className = "al bad";
+    sb.innerHTML = `<span>⛔</span><span>Sistema caído desde las ${hhmm(d.sis.pausaInicio)} · ${Math.round(d.minPausaActiva)} min en esta pausa (${Math.round(d.minCaida)} min perdidos hoy).</span>`;
+  } else {
+    sb.className = "al hidden";
+    sb.innerHTML = "";
+  }
+
   $("#pLic").textContent = d.total;
+  const caidaNota = d.minCaida >= 1 ? ` − ${Math.round(d.minCaida)} min caída` : "";
   $("#pLicS").textContent = d.antes
     ? "Aún no inicia la operación"
-    : `en ${Math.floor(d.hTrans)} h ${Math.round((d.hTrans % 1) * 60)} min` + (d.comidas.activo ? ` (${d.hTransEff.toFixed(1)} h efectivas)` : " desde las 9:00");
+    : `en ${Math.floor(d.hTrans)} h ${Math.round((d.hTrans % 1) * 60)} min` + (d.comidas.activo || d.minCaida >= 1 ? ` (${d.hTransEff.toFixed(1)} h eff.${caidaNota})` : " desde las 9:00");
   $("#pRitmo").textContent = `${d.ritmo.toFixed(1)}/h`;
   $("#pRitmoS").textContent = d.confiable
     ? `≈ ${(120 / d.ritmo).toFixed(1)} min por licencia (2 ventanillas${d.comidas.activo ? " · desc. comidas" : ""})`
-    : `estimado (${RITMO_BASE}/h) hasta tener 1 h de datos`;
+    : `preliminar (${RITMO_BASE}/h) hasta ≥ 1.5 h eff. y ≥ 8 licencias`;
   $("#pProy").textContent = d.terminado ? d.total : `≈ ${d.proyeccion}`;
   const okMeta = (d.terminado ? d.total : d.proyeccion) >= d.meta;
   $("#pProyBox").className = "stat " + (okMeta ? "ok" : "bad");
   $("#pProyS").textContent = okMeta ? `Alcanza la meta de ${d.meta}` : `Faltarían ≈ ${d.meta - (d.terminado ? d.total : d.proyeccion)} para ${d.meta}`;
   $("#pNec").textContent = d.terminado ? "—" : d.necesario === 0 ? "✔" : `${d.necesario.toFixed(1)}/h`;
   $("#pNecS").textContent = d.terminado ? "Ya pasó la última licencia" : d.necesario === 0 ? "Meta alcanzada" :
-    `${d.meta - d.total} licencias en ` + (d.comidas.activo ? `${d.hRestEff.toFixed(1)} h efectivas` : `${Math.floor(d.hRest)} h ${Math.round((d.hRest % 1) * 60)} min`)
+    `${d.meta - d.total} licencias en ` + (d.comidas.activo ? `${d.hRestCierre.toFixed(1)} h efectivas` : `${Math.floor(d.hRest)} h ${Math.round((d.hRest % 1) * 60)} min`)
     + (d.confiable && d.necesario > d.ritmo ? ` (${Math.round((d.necesario / d.ritmo - 1) * 100)} % más rápido)` : "");
-  $("#pTurnos").textContent = d.m >= LIMITE_FICHAS ? 0 : d.turnos;
 
-  // cálculo de turnos (hasta las 20:00; 20:00-20:30 reservado para cierre y cuadre)
+  $("#pTurnos").textContent = d.m >= FIN_LICENCIAS ? 0 : d.turnosNuevos;
+  $("#pTurnosS").textContent = d.turnosPlan != null
+    ? `${d.turnosRestantesCap} restantes totales − ${d.turnosPend} ya dados pendientes`
+    : "fichas hasta 20:00 (20:00–20:30 colchón)";
+
+  // cálculo de turnos (hasta las 20:00; 20:00-20:30 colchón de rezagos y cuadre)
   $("#pCalcHora").textContent = `calculado a las ${fmtMin(d.m)}`;
-  const filaTxt = d.fila ? d.fila.v : "?";
-  const effTxt = d.hFichasEff.toFixed(2).replace(/\.?0+$/, "");
+  const effTxt = d.hRestLic.toFixed(2).replace(/\.?0+$/, "");
+  const safSub = d.safValidas != null ? `${d.safEfectivas} est. de ${d.regF}` : `${d.regF}`;
   $("#pCalc").innerHTML = `
-    <tr><td>Licencias asignables hasta las 20:00<small>${d.ritmo.toFixed(1)}/h × ${effTxt} h efectivas${d.comidas.activo ? " (desc. comidas)" : ""} · 20:00–20:30 reservado cierre</small></td><td>${d.caben}</td></tr>
-    <tr><td>− Personas en fila<small>${d.fila ? `capturado a las ${hhmm(d.fila.t)}` : "falta capturarlo abajo"}</small></td><td>− ${filaTxt}</td></tr>
-    <tr><td>− Citas que faltan por llegar<small>SEMOVI ${d.regS} − ${d.lS} llegadas · Finanzas ${d.regF} − ${d.lF} llegadas</small></td><td>− ${d.porLlegar}</td></tr>
-    <tr><td>− Margen 5 %<small>trámites que se complican, fallas del sistema</small></td><td>− ${d.margen}</td></tr>
-    <tr class="tot"><td>Turnos sin cita que se pueden dar</td><td>${d.m >= LIMITE_FICHAS ? 0 : d.turnos}</td></tr>`;
+    <tr><td>Licencias que caben hasta las 20:00<small>${d.ritmo.toFixed(1)}/h × ${effTxt} h efectivas${d.comidas.activo ? " (desc. comidas)" : ""} · 20:00–20:30 colchón</small></td><td>${d.caben}</td></tr>
+    <tr><td>− Citas válidas por llegar<small>SEMOVI ${d.regS}−${d.lS}=${d.porLlegarS} · SAF ${safSub}−${d.lF}=${d.porLlegarF}</small></td><td>− ${d.porLlegar}</td></tr>
+    <tr><td>− Margen de seguridad (${Math.round(d.margenPct * 100)} %)<small>sistema: ${SIS_LABEL[d.sis.estado]}</small></td><td>− ${d.margen}</td></tr>
+    ${d.turnosPlan != null ? `<tr><td>− Turnos sin cita ya otorgados pendientes<small>plan ${d.turnosPlan} − ${d.tActual} atendidos/saltados</small></td><td>− ${d.turnosPend}</td></tr>` : ""}
+    <tr class="tot"><td>Turnos sin cita nuevos que se pueden dar</td><td>${d.m >= FIN_LICENCIAS ? 0 : d.turnosNuevos}</td></tr>`;
   const pf = $("#pFila");
   if (document.activeElement !== pf) pf.value = d.fila ? d.fila.v : "";
   const pt = $("#pTurnosPlan");
@@ -843,6 +943,13 @@ function renderProy(all, canc) {
   // avisos
   const A = [];
   if (d.antes) A.push(["", "Aún no inicia la operación (9:00)."]);
+  if (d.sis.pausaInicio) {
+    A.push(["bad", `Cronómetro de falla del sistema activo desde las ${hhmm(d.sis.pausaInicio)} (${Math.round(d.minPausaActiva)} min en esta pausa · ${Math.round(d.minCaida)} min perdidos hoy). Pulsa "Reanudar sistema" cuando vuelva.`]);
+  }
+  const horasFila = (d.fila && d.ritmo > 0) ? d.fila.v / d.ritmo : 0;
+  if (d.fila && d.fila.v > 0 && !d.terminado && (d.hRestLic <= 0 || horasFila >= d.hRestLic * 0.85)) {
+    A.push(["bad", `Fila crítica: las ${d.fila.v} personas formadas equivalen a ≈ ${horasFila.toFixed(1)} h de trabajo y ya cubren el tiempo restante hasta las 20:00. No otorgar más turnos para no retrasar el cuadre de las 20:30.`]);
+  }
   const evPlan = evalTurnosPlan(d);
   if (evPlan && evPlan[0]) A.push([evPlan[0], evPlan[2]]);
   if (!d.antes && !d.terminado) {
@@ -851,9 +958,9 @@ function renderProy(all, canc) {
     if (d.prev && d.confiable && d.prev.n < d.ritmo * 0.8) A.push(["warn", `La última hora (${d.prev.h}:00 a ${d.prev.h + 1}:00) salieron ${d.prev.n} licencias, por debajo del promedio de ${d.ritmo.toFixed(1)}. Revisen si hubo falla del sistema, comida o documentos incompletos.`]);
   }
   if (!d.regS && !d.regF) A.push(["warn", "Faltan por capturar las citas registradas de SEMOVI y Finanzas: el cálculo de turnos supone que ya no faltan citas y podría dar turnos de más."]);
-  if (!d.fila && !d.antes && !d.terminado) A.push(["warn", "Falta capturar las personas en fila para que el número de turnos sea correcto."]);
+  if (!d.fila && !d.antes && !d.terminado) A.push(["warn", "Falta capturar las personas en fila para vigilar saturación y los reportes."]);
   else if (d.fila && nowMin() - (new Date(d.fila.t).getHours() * 60 + new Date(d.fila.t).getMinutes()) > 45 && !d.terminado) A.push(["warn", `Las personas en fila se capturaron a las ${hhmm(d.fila.t)}. Actualízalo para un cálculo al día.`]);
-  if (!d.terminado && !d.antes && d.turnos === 0) A.push(["bad", "Ya no caben turnos sin cita hoy. Si se dan más, habrá gente sin atender a las 20:30."]);
+  if (!d.terminado && !d.antes && d.turnosRestantesCap === 0) A.push(["bad", "Ya no caben turnos sin cita hoy antes de las 20:00. Si se dan más, habrá gente sin atender o retraso en el cuadre."]);
   const nCanc = canc.length;
   if (all.length >= 20 && nCanc / (all.length + nCanc) > 0.03) A.push(["warn", `Van ${nCanc} micas canceladas (${Math.round(nCanc / (all.length + nCanc) * 100)} %). Vale la pena revisar la impresora o el chip.`]);
   for (const r of REPORTES) if (estadoReporte(r) === "vencido") A.push(["warn", `El reporte de las ${r.label} no se marcó como enviado.`]);
@@ -872,7 +979,7 @@ function renderProy(all, canc) {
     <div class="rg"><h4>Licencias (como en el reporte)</h4>${ln("Nueva Permanente (NP + Rep NP)", c.np)}${ln("Digitales a físicas (DNP)", c.dig)}${ln("Otras (verdes)", c.otras)}${ln("Total", all.length)}</div>
     <div class="rg"><h4>Personas</h4>${ln("Hombres", H + pct(H, all.length))}${ln("Mujeres", M + pct(M, all.length))}${ln("Con cita", (all.length - S) + pct(all.length - S, all.length))}${ln("Sin cita", S + pct(S, all.length))}</div>
     <div class="rg"><h4>Ventanillas</h4>${ln("Ventanilla 1", v1 + pct(v1, all.length))}${ln("Ventanilla 2", v2 + pct(v2, all.length))}${ln("Minutos por licencia (aprox.)", d.confiable ? (120 / d.ritmo).toFixed(1) : "—")}</div>
-    <div class="rg"><h4>Citas</h4>${ln("SEMOVI atendidas / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("Finanzas atendidas / registradas", `${d.lF} / ${d.regF || "—"}`)}${ln("Por llegar", d.porLlegar)}</div>
+    <div class="rg"><h4>Citas</h4>${ln("SEMOVI atendidas / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("SAF válidas / lista", `${d.lF} / ${d.safEfectivas}${d.safValidas != null ? ` (de ${d.regF})` : ""}`)}${ln("Válidas por llegar", d.porLlegar)}</div>
     <div class="rg"><h4>Turnos sin cita</h4>${ln("Planeados", d.turnosPlan != null ? d.turnosPlan : "—")}${d.turnosPend != null ? ln("Pendientes (del plan)", d.turnosPend) : ""}${ln("Turno actual", t.actual ? "#" + t.actual : "—")}${ln("Atendidos", t.atendidos)}${ln("Saltados", t.saltados.length)}${ln("Siguiente", "#" + t.siguiente)}</div>
     <div class="rg"><h4>Micas</h4>${ln("Canceladas verdes", cv)}${ln("Canceladas moradas", cm)}${ln("Micas usadas (emitidas + canceladas)", all.length + nCanc)}</div>`;
 }
@@ -901,6 +1008,36 @@ async function saveComidas() {
 $("#pComidasOn").onchange = saveComidas;
 $("#pComV2").onchange = saveComidas;
 $("#pComV1").onchange = saveComidas;
+$("#pSafValidas").onchange = e => store.set(FECHA, "proy/safValidas", e.target.value === "" ? null : num(e.target.value));
+$("#bSafRech").onclick = () => {
+  const o = DAY.ofi || {}, P = DAY.proy || {};
+  const regF = num(o.regSaf);
+  const actual = P.safValidas != null ? Math.min(regF, num(P.safValidas)) : regF;
+  if (actual <= 0) return;
+  store.set(FECHA, "proy/safValidas", actual - 1);
+};
+$("#pSisSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-sis]"); if (!b) return;
+  const s = getSistemaCfg();
+  store.set(FECHA, "proy/sistema", { ...s, estado: b.dataset.sis });
+});
+$("#bPausaSis").onclick = () => {
+  const s = getSistemaCfg();
+  if (!s.pausaInicio) {
+    store.set(FECHA, "proy/sistema", { ...s, pausaInicio: now().getTime() });
+  } else {
+    const elapsed = Math.max(0, Math.round((now().getTime() - s.pausaInicio) / 60000));
+    store.set(FECHA, "proy/sistema", { ...s, pausaInicio: null, minPerdidos: s.minPerdidos + elapsed });
+  }
+};
+$("#pMinPerdidos").onchange = e => {
+  const s = getSistemaCfg();
+  store.set(FECHA, "proy/sistema", { ...s, minPerdidos: e.target.value === "" ? 0 : num(e.target.value) });
+};
+$("#bFijarPlan").onclick = () => {
+  if (nowMin() >= FIN_LICENCIAS) return;
+  store.set(FECHA, "proy/turnosPlan", lastPlanTotal);
+};
 $("#pMeta").onchange = e => store.set(FECHA, "proy/meta", num(e.target.value) || null);
 $("#pTurnosPlan").onchange = e => saveTurnosPlan(e.target.value);
 $("#pFila").onchange = e => saveFila(e.target.value);
