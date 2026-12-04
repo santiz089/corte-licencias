@@ -6,7 +6,7 @@
 <title>Captura · Licencias Félix Cuevas</title>
 <style>
   :root{
-    --bg:#0b0d12; --panel:#141822; --panel2:#1b2030; --line:rgba(255,255,255,.1); --ink:#f6f8fc; --muted:rgba(246,248,252,.62); --dim:rgba(246,248,252,.35);
+    --bg:#0b0d12; --panel:#141822; --panel2:#1b2030; --line:rgba(255,255,255,.1); --ink:#f6f8fc; --muted:rgba(246,248,252,.76); --dim:rgba(246,248,252,.5);
     --neon:#2be4f2; --warm:#ff3d70; --verde:#17e8a4; --morada:#ac82ff; --yellow:#ffc22e;
     --font-d:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     --font-b:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -27,7 +27,7 @@
   main>*,.card,.two>*{min-width:0}
   .card{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:16px;padding:14px}
   .card h2{font-family:var(--font-d);font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  .card h2 small{font-family:var(--font-b);font-weight:500;color:var(--muted);font-size:12.5px}
+  .card h2 small{font-family:var(--font-b);font-weight:500;color:var(--muted);font-size:13px}
   details.card summary{list-style:none;cursor:pointer;font-family:var(--font-d);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   details.card summary::-webkit-details-marker{display:none}
   details.card summary small{font-family:var(--font-b);font-weight:500;color:var(--muted);font-size:12.5px}
@@ -37,14 +37,14 @@
   .banner{padding:10px 14px;border-radius:12px;font-size:14px;background:rgba(255,194,46,.12);border:1px solid rgba(255,194,46,.45);color:var(--yellow)}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
   .stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-  .stat .l{font-size:12px;color:var(--muted)} .stat .v{font-family:var(--font-d);font-size:26px;font-weight:700}
+  .stat .l{font-size:13px;color:var(--muted)} .stat .v{font-family:var(--font-d);font-size:26px;font-weight:700}
   .hidden{display:none!important}
 
   /* ----- Turnos sin cita ----- */
   .turnos-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
   .turnos-nums{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
   .t-pill{display:flex;flex-direction:column;gap:2px}
-  .t-pill .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .t-pill .l{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
   .t-pill .v{font-family:var(--font-d);font-size:26px;font-weight:800;line-height:1.05}
   .t-pill .v.sig{color:var(--neon)}
   .t-pill .sub{font-size:12px;color:var(--muted)}
@@ -56,7 +56,7 @@
   /* ----- Rejilla de casillas ----- */
   .grid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
   table.grid{border-collapse:separate;border-spacing:5px;min-width:100%}
-  table.grid th{font-size:12px;color:var(--muted);font-weight:700;padding:4px 2px;white-space:nowrap}
+  table.grid th{font-size:13px;color:var(--muted);font-weight:700;padding:4px 2px;white-space:nowrap}
   table.grid th.now{color:var(--neon)}
   table.grid td.n{font-size:11px;color:var(--dim);text-align:right;padding-right:2px;width:18px}
   .cell{position:relative;width:84px;height:50px;border-radius:9px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;user-select:none}
@@ -74,7 +74,7 @@
   .cell .p{font-weight:800;font-size:13px}
   .cell .c-saf{color:var(--yellow)} .cell .c-sem{color:var(--verde)}
   .cell .t{font-weight:700;font-size:12.5px}
-  .cell .ts{font-size:10.5px;color:var(--muted)}
+  .cell .ts{font-size:11.5px;color:var(--muted)}
   .cell .lk{position:absolute;top:2px;right:4px;font-size:9px;opacity:.7}
 
   /* ----- Panel de marcado ----- */
@@ -114,7 +114,9 @@
   .frow{display:flex;gap:8px 10px;align-items:center;margin:6px 0;flex-wrap:wrap}
   .frow.ofi-citas{gap:8px 14px}
   .frow label{font-size:12.5px;color:var(--muted);width:62px}
-  input.in{background:rgba(0,0,0,.35);border:1px solid var(--line);color:#fff;border-radius:8px;padding:8px;font:inherit;font-size:16px;font-family:ui-monospace,Menlo,monospace;width:130px}
+  input.in{background:#f4f7fb;border:2px solid #fff;color:#0b0d12;border-radius:10px;padding:8px 10px;font:inherit;font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,monospace;width:130px;min-height:44px}
+  input.in::placeholder{color:#8b94a5;font-weight:500}
+  input.in:focus{outline:3px solid var(--neon);outline-offset:1px}
   .mini{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:8px;padding:8px 12px;min-height:38px;font-size:13px;font-weight:700}
   .mini.ok{border-color:var(--verde);color:var(--verde)} .mini.warn{border-color:var(--warm);color:var(--warm)}
   .mini.yel{border-color:rgba(255,194,46,.6);color:var(--yellow)}
@@ -143,7 +145,8 @@
   .rbox h3{font-family:var(--font-d);font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
   .rl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
   .rl:last-of-type{border-bottom:0} .rl b{font-family:var(--font-d);font-size:20px}
-  .rl input{width:80px;text-align:center}
+  .rl input{width:84px;text-align:center}
+  .rl b.auto{color:var(--neon)}
   .rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   #login{max-width:380px;margin:60px auto}
   #login input{width:100%;margin:6px 0}
@@ -191,7 +194,7 @@
   .sw input:checked::after{transform:translateX(18px);background:#081018}
   .comidas-times{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
   .comidas-times label{font-size:12.5px;color:var(--muted)}
-  input[type="time"].in{width:auto;min-width:112px;color-scheme:dark;padding:6px 8px}
+  input[type="time"].in{width:auto;min-width:112px;color-scheme:light;padding:6px 8px}
   table.franjas th,table.franjas td{white-space:nowrap}
   table.franjas tr.prot td{color:var(--muted);background:rgba(255,255,255,.02)}
   .badge-op{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
@@ -233,22 +236,150 @@
   .veredicto.warn{border-color:var(--yellow);background:rgba(255,194,46,.1);color:var(--yellow)}
   .veredicto.bad{border-color:var(--warm);background:rgba(255,61,112,.1);color:var(--warm)}
 
+  /* =========================================================
+     DISEÑO POR PESTAÑAS (celular primero)
+     ========================================================= */
+  .stack{display:grid;gap:14px}
+  header{position:sticky;top:0}
+  .brand{display:flex;flex-direction:column;min-width:0}
+  .hdr-who{font-family:var(--font-d);font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hdr-who.V1{color:var(--neon)} .hdr-who.V2{color:#ff9f43}
+  .hr{flex-wrap:nowrap}
+  .clock{font-family:var(--font-d);font-weight:700;font-size:15px}
+  .menu-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:22px;font-weight:800;line-height:1}
+  .menu{position:absolute;right:12px;top:calc(100% + 6px);z-index:40;min-width:240px;background:#1b2030;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:grid;gap:4px}
+  .menu-lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:6px 10px 2px}
+  .menu-it{border:0;background:transparent;text-align:left;padding:12px;border-radius:10px;font-weight:700;font-size:15px;min-height:46px}
+  .menu-it:hover{background:rgba(255,255,255,.07)}
+  .menu-it.V1{color:var(--neon)} .menu-it.V2{color:#ff9f43}
+  .menu-it.actual::after{content:" ✔ (actual)";color:var(--muted);font-weight:500}
+  .menu-sep{height:1px;background:var(--line);margin:4px 6px}
+
+  /* Barra de pestañas: abajo en celular, arriba en computadora */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(14,17,24,.97);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .tabbar button{position:relative;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:12px;color:var(--muted);font-weight:700;font-size:12.5px}
+  .tabbar button i{font-style:normal;font-size:21px;line-height:1}
+  .tabbar button.sel{color:var(--ink);background:rgba(43,228,242,.14)}
+  .tabbar button.sel span{color:var(--neon)}
+  .tab-dot{position:absolute;top:6px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 2px #0e1118}
+  main{padding-bottom:96px}
+  @media(min-width:900px){
+    .tabbar{position:sticky;top:var(--hdr-h,64px);bottom:auto;max-width:1240px;margin:10px auto 0;border:1px solid var(--line);border-radius:14px;padding:4px;background:rgba(20,24,34,.95);backdrop-filter:blur(10px)}
+    .tabbar button{flex-direction:row;gap:8px;min-height:46px;font-size:14px}
+    .tabbar button i{font-size:18px}
+    main{padding-bottom:60px}
+  }
+
+  /* Elegir ventanilla */
+  .pick-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pick-b{border:2px solid var(--line);background:rgba(255,255,255,.04);border-radius:16px;padding:20px 10px;display:flex;flex-direction:column;gap:4px;align-items:center}
+  .pick-b b{font-family:var(--font-d);font-size:19px} .pick-b span{font-size:15px;color:var(--muted)}
+  .pick-b.V1{border-color:var(--neon)} .pick-b.V1 b{color:var(--neon)}
+  .pick-b.V2{border-color:#ff9f43} .pick-b.V2 b{color:#ff9f43}
+
+  /* «Tú escribes» y «calculado» */
+  .card h2.sec{margin-bottom:12px}
+  .tag-in{display:inline-block;background:#f4f7fb;color:#0b0d12;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:800}
+  .calc-tag{display:inline-block;font-size:11.5px!important;font-weight:800!important;letter-spacing:.05em;text-transform:uppercase;color:var(--neon)!important;border:1px solid rgba(43,228,242,.45);border-radius:999px;padding:2px 9px}
+  .calc-tag::before{content:"🧮 "}
+  .inicio{border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:12px;margin-bottom:12px}
+  .inicio-t{font-weight:800;margin-bottom:10px} .inicio-t small{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:6px}
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+  .fld{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:700}
+  .fld input.in{width:100%}
+  .inicio-res{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px}
+  .inicio-res b{font-family:var(--font-d)}
+  .fld-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);margin-bottom:10px}
+  .fld-row.stale{border-color:rgba(255,194,46,.7);background:rgba(255,194,46,.09)}
+  .fld-row.stale .fld-l b{color:var(--yellow)}
+  .fld-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .fld-l b{font-size:15px} .fld-l small{font-size:12.5px;color:var(--muted)}
+  .step{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:24px;font-weight:800;line-height:1}
+  .step button:active{background:rgba(43,228,242,.25)}
+  .step input.in{width:76px;text-align:center;font-size:20px}
+  .ajustes{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(0,0,0,.18)}
+  .ajustes summary,.fold summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;font-weight:800;font-size:15px;min-height:28px}
+  .ajustes summary::-webkit-details-marker,.fold summary::-webkit-details-marker{display:none}
+  .ajustes summary small,.fold summary small{font-weight:500;color:var(--muted);font-size:12.5px}
+  .ajustes summary span::after,.fold summary span::after{content:" ▸";color:var(--muted)}
+  .ajustes[open] summary span::after,.fold[open] summary span::after{content:" ▾"}
+  .ajustes[open] summary{margin-bottom:12px}
+  .ajustes .params-grid{margin-bottom:0}
+  .fold{border-top:1px solid var(--line);padding:12px 2px 2px;margin-top:12px}
+  .fold[open] summary{margin-bottom:10px}
+  #pSisBanner{margin-bottom:10px;align-items:center;flex-wrap:wrap}
+  #pSisBanner .mini{margin-left:auto}
+  .veredicto{flex-direction:column;align-items:flex-start;gap:4px}
+  .veredicto .v-q{font-family:var(--font-b);font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .veredicto .v-a{font-size:24px;line-height:1.15}
+  #turnosLinea{margin-top:8px;font-size:13.5px}
+
+  /* Reportes: solo el siguiente abierto */
+  details.rbox summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px;font-family:var(--font-d);font-size:16px;font-weight:700}
+  details.rbox summary::-webkit-details-marker{display:none}
+  details.rbox summary small{font-family:var(--font-b);font-size:12.5px;font-weight:600;color:var(--muted)}
+  details.rbox[open] summary{margin-bottom:8px}
+  details.rbox:not([open]){padding:12px 14px}
+  .rbox .fila-src{display:block;font-size:12px;color:var(--muted);font-weight:500}
+  .rbox .fila-src.stale{color:var(--yellow)}
+
+  /* Día: barra de avance */
+  .prog{margin-bottom:12px}
+  .prog-top{font-size:15px;margin-bottom:8px} .prog-top b{font-family:var(--font-d);font-size:28px}
+  .prog-top span{color:var(--muted)}
+  .prog-bar{position:relative;height:14px;border-radius:999px;background:rgba(255,255,255,.1);overflow:visible}
+  .prog-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--neon)}
+  .prog-bar em{position:absolute;top:-5px;width:4px;height:24px;border-radius:2px;transform:translateX(-50%)}
+  .prog-bar em.ok{background:var(--verde)} .prog-bar em.bad{background:var(--warm)} .prog-bar em.meta{background:var(--yellow);width:3px}
+  .prog-leg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
+  details.card > summary{margin-bottom:0}
+  details#chartCard[open] > summary,details#vRes[open] > summary{margin-bottom:12px}
+
+  /* Registrar: cuadrícula para celular (hora actual grande + horas anteriores) */
+  .only-mob{display:none}
+  .hnow-t{font-family:var(--font-d);font-weight:800;font-size:17px;margin-bottom:8px}
+  .hnow-t small{font-family:var(--font-b);font-weight:500;color:var(--muted);font-size:12.5px;margin-left:6px}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .slots .cell{width:auto;height:58px}
+  .hpast-t{font-size:12.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+  details.hpast{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(0,0,0,.18)}
+  details.hpast summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800}
+  details.hpast summary::-webkit-details-marker{display:none}
+  details.hpast summary small{font-weight:500;color:var(--muted);font-size:12.5px}
+  details.hpast[open] summary{margin-bottom:10px}
+
   /* ----- Ajustes para celular ----- */
   @media(max-width:760px){
-    header{position:static;padding:10px 12px;gap:8px}
-    .hr{gap:6px}
-    .chip{padding:7px 11px;min-height:38px;font-size:13.5px}
-    .btn-corte{padding:8px 12px;min-height:38px;font-size:13.5px}
-    .mini{min-height:42px;padding:9px 12px}
-    main{padding:12px 10px 60px;gap:12px}
+    header{padding:8px 12px;gap:8px;flex-wrap:nowrap}
+    .conn-txt{display:none}
+    .mini{min-height:44px;padding:9px 12px}
+    main{padding:12px 10px 170px;gap:12px}
     .card{padding:12px}
-    .aviso{top:8px;padding:10px 12px;font-size:13.5px}
+    .aviso{padding:10px 12px;font-size:13.5px}
+    .only-desk{display:none}
+    .only-mob{display:block}
+    .fab-wrap{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:30}
+    .fab-wrap .btn-next{width:100%;min-height:56px;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.55),0 6px 20px rgba(43,228,242,.25)}
+    .stats{grid-template-columns:repeat(4,1fr);gap:6px}
+    .stat{padding:7px 8px} .stat .l{font-size:11.5px;line-height:1.2} .stat .v{font-size:21px}
+    .turnos-bar{padding:10px 12px}
+    .t-pill .v{font-size:22px}
+    .toast{bottom:calc(136px + env(safe-area-inset-bottom))}
+    .fgrid{grid-template-columns:1fr 1fr}
+    .fgrid .fld:last-child{grid-column:1 / -1}
+    .veredicto .v-a{font-size:21px}
+    .pk{grid-template-columns:1fr 1fr}
+    .pk .stat .v{font-size:22px}
+  }
+  @media(max-width:420px){
+    .step{gap:4px} .step button{width:44px;height:44px} .step input.in{width:62px}
+    .fld-row{padding:10px}
   }
   @media(max-width:640px){
     #pChartWrap,#pBarsWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
     #pChart svg{min-width:680px} #pBars svg{min-width:420px}
     .frow input.in{flex:1;min-width:110px;width:auto}
-    .btn-next{width:100%}
     .turnos-bar{gap:10px}
     .turnos-nums{gap:14px}
     .t-pill .v{font-size:24px}
@@ -257,17 +388,31 @@
 </head>
 <body>
 <header>
-  <div class="brand">Captura · Licencias<small id="fechaTxt"></small></div>
+  <div class="brand">
+    <span class="hdr-who" id="hdrWho">Elige tu ventanilla</span>
+    <small id="fechaTxt"></small>
+  </div>
   <div class="hr">
-    <button class="chip V1" data-role="V1">Luis</button>
-    <button class="chip V2" data-role="V2">Itzel</button>
-    <button class="chip proy" id="bProy">📈 Proyección</button>
-    <button class="btn-corte" id="bCorte">Mostrar Corte Final</button>
-    <span class="conn"><span class="dot" id="dot"></span><span id="connTxt">conectando…</span></span>
-    <span class="conn" id="clock"></span>
-    <button class="mini hidden" id="bSalir">Salir</button>
+    <span class="conn" title="Conexión"><span class="dot" id="dot"></span><span id="connTxt" class="conn-txt">conectando…</span></span>
+    <span class="clock" id="clock"></span>
+    <button class="menu-btn" id="bMenu" aria-label="Menú" aria-haspopup="true" aria-expanded="false">⋯</button>
+  </div>
+  <div class="menu hidden" id="menu" role="menu">
+    <div class="menu-lbl">Cambiar de ventanilla</div>
+    <button class="menu-it V1" data-role="V1" role="menuitem">Ventanilla 1 · Luis</button>
+    <button class="menu-it V2" data-role="V2" role="menuitem">Ventanilla 2 · Itzel</button>
+    <div class="menu-sep"></div>
+    <button class="menu-it" id="bCorte" role="menuitem">📄 Mostrar Corte Final</button>
+    <button class="menu-it hidden" id="bSalir" role="menuitem">Salir</button>
   </div>
 </header>
+
+<nav class="tabbar hidden" id="tabbar" aria-label="Secciones">
+  <button data-tab="reg"><i>✍️</i><span>Registrar</span></button>
+  <button data-tab="turnos"><i>🎟️</i><span>Turnos</span></button>
+  <button data-tab="rep"><i>📨</i><span>Reportes</span><b class="tab-dot hidden" id="repDot"></b></button>
+  <button data-tab="dia"><i>📊</i><span>Día</span></button>
+</nav>
 
 <section id="login" class="card hidden">
   <h2>Entrar</h2>
@@ -281,115 +426,175 @@
   <div class="banner hidden" id="demo">Modo demostración: los datos se guardan solo en este navegador. Pega tu configuración de Firebase en <b>config.js</b> para usarlo entre los dos.</div>
   <div class="banner sim hidden" id="simBanner"></div>
   <div class="aviso hidden" id="aviso"></div>
-  <div class="card" id="pick"><h2>¿Dónde estás hoy?</h2><div class="msg">Elige arriba tu lugar: Luis (Ventanilla 1) o Itzel (Ventanilla 2). El equipo lo recuerda.</div></div>
 
-  <!-- ================= VENTANILLA ================= -->
-  <section id="vVent" class="hidden" style="display:grid;gap:14px">
-    <div class="who" id="who"></div>
-    <div class="stats">
-      <div class="stat"><div class="l">Mis licencias hoy</div><div class="v" id="sMias">0</div></div>
-      <div class="stat"><div class="l">Mis licencias esta hora</div><div class="v" id="sHora">0</div></div>
-      <div class="stat"><div class="l">Total del módulo</div><div class="v" id="sTotal">0</div></div>
-      <div class="stat"><div class="l">Micas canceladas</div><div class="v" id="sCanc">0</div></div>
-    </div>
-
-    <div class="card turnos-bar">
-      <div class="turnos-nums">
-        <div class="t-pill"><span class="l">Turno sin cita actual</span><span class="v" id="tVentActual">—</span><span class="sub" id="tVentMeta">Aún sin turnos</span></div>
-        <div class="t-pill"><span class="l">Siguiente turno</span><span class="v sig" id="tVentSig">#1</span><span class="sub" id="tVentSub">0 atendidos · 0 saltados</span></div>
-      </div>
-      <div class="turnos-btns">
-        <button class="mini yel" id="bSaltarVent" data-saltar>Saltar turno #1</button>
-        <button class="mini hidden" id="bDeshSaltarVent" data-desh-saltar>Deshacer salto</button>
+  <!-- ================= PESTAÑA: REGISTRAR ================= -->
+  <section class="tab stack" id="tReg">
+    <div class="card hidden" id="pick">
+      <h2>¿Dónde estás hoy?</h2>
+      <div class="msg" style="margin:0 0 12px">El equipo lo recuerda. Después se puede cambiar desde el menú ⋯ de arriba.</div>
+      <div class="pick-btns">
+        <button class="pick-b V1" data-role="V1"><b>Ventanilla 1</b><span>Luis</span></button>
+        <button class="pick-b V2" data-role="V2"><b>Ventanilla 2</b><span>Itzel</span></button>
       </div>
     </div>
 
-    <div class="card">
-      <h2><span id="gTitle">Mis licencias por hora</span><small>Toca el botón o una casilla azul al pasar a foto.</small></h2>
-      <div style="margin-bottom:10px"><button class="btn-next" id="bNextLic">+ Registrar siguiente licencia</button></div>
-      <div class="grid-wrap" id="gWrap"><table class="grid" id="grid"></table></div>
-    </div>
+    <div class="stack hidden" id="vVent">
+      <div class="fab-wrap"><button class="btn-next" id="bNextLic">+ Registrar licencia</button></div>
 
-    <div class="card">
-      <h2>Mica cancelada <small>Se anota el folio en el momento</small></h2>
-      <div class="frow">
-        <div class="seg"><button data-color="verde" class="verde">Verde</button><button data-color="morada" class="morada">Morada</button></div>
-        <input class="in" id="cFolio" inputmode="numeric" placeholder="Folio">
-        <button class="mini warn" id="bCanc">Registrar</button>
+      <div class="stats">
+        <div class="stat"><div class="l">Mías hoy</div><div class="v" id="sMias">0</div></div>
+        <div class="stat"><div class="l">Mías esta hora</div><div class="v" id="sHora">0</div></div>
+        <div class="stat"><div class="l">Total del módulo</div><div class="v" id="sTotal">0</div></div>
+        <div class="stat"><div class="l">Micas canceladas</div><div class="v" id="sCanc">0</div></div>
       </div>
-      <div class="msg" id="cMsg"></div>
-      <div class="list" id="cList"></div>
+
+      <div class="card turnos-bar">
+        <div class="turnos-nums">
+          <div class="t-pill"><span class="l">Turno sin cita actual</span><span class="v" id="tVentActual">—</span><span class="sub" id="tVentMeta">Aún sin turnos</span></div>
+          <div class="t-pill"><span class="l">Siguiente turno</span><span class="v sig" id="tVentSig">#1</span><span class="sub" id="tVentSub">0 atendidos · 0 saltados</span></div>
+        </div>
+        <div class="turnos-btns">
+          <button class="mini yel" id="bSaltarVent" data-saltar>Saltar turno #1</button>
+          <button class="mini hidden" id="bDeshSaltarVent" data-desh-saltar>Deshacer salto</button>
+        </div>
+      </div>
+
+      <div class="card" id="gridCard">
+        <h2><span id="gTitle">Mis licencias por hora</span><small>Toca una casilla para registrar o corregir.</small></h2>
+        <div class="grid-wrap only-desk" id="gWrap"><table class="grid" id="grid"></table></div>
+        <div class="only-mob" id="gMob"></div>
+      </div>
+
+      <div class="card">
+        <h2>Mica cancelada <small>Se anota el folio en el momento</small></h2>
+        <div class="frow">
+          <div class="seg"><button data-color="verde" class="verde">Verde (V)</button><button data-color="morada" class="morada">Morada (M)</button></div>
+          <input class="in" id="cFolio" inputmode="numeric" placeholder="Folio">
+          <button class="mini warn" id="bCanc">Registrar</button>
+        </div>
+        <div class="msg" id="cMsg"></div>
+        <div class="list" id="cList"></div>
+      </div>
     </div>
   </section>
 
-  <!-- ================= CITAS, TURNOS Y PERSONAS EN FILA ================= -->
-  <section class="card hidden" id="vCitasFila">
-    <h2>Citas, turnos y personas en fila <small>Citas registradas (SEMOVI / SAF), turnos sin cita a otorgar y fila actual</small></h2>
-    <div class="frow ofi-citas">
-      <label style="width:auto" for="regSemovi">Citas SEMOVI</label>
-      <input class="in" id="regSemovi" inputmode="numeric" style="width:86px">
-      <label style="width:auto" for="regSaf">Citas SAF / Finanzas</label>
-      <input class="in" id="regSaf" inputmode="numeric" style="width:86px">
-      <label style="width:auto" for="regTurnos">Turnos a dar (sin cita)</label>
-      <input class="in" id="regTurnos" inputmode="numeric" style="width:86px" placeholder="?">
-      <label style="width:auto" for="regFila">Personas en fila</label>
-      <input class="in" id="regFila" inputmode="numeric" style="width:86px" placeholder="?">
-      <span class="msg" id="regFilaS" style="margin:0"></span>
+  <!-- ================= PESTAÑA: TURNOS ================= -->
+  <section class="tab stack hidden" id="tTurnos">
+    <div class="card">
+      <h2 class="sec"><span class="tag-in">✏️ Tú escribes</span><small>campos blancos</small></h2>
+
+      <div class="inicio" id="inicioBox">
+        <div class="inicio-res hidden" id="inicioRes"></div>
+        <div class="inicio-form" id="inicioForm">
+          <div class="inicio-t">☀️ Inicio del día <small>se captura una vez, en la mañana</small></div>
+          <div class="fgrid">
+            <label class="fld"><span>Citas SEMOVI</span><input class="in" id="regSemovi" inputmode="numeric" placeholder="0"></label>
+            <label class="fld"><span>Citas SAF / Finanzas</span><input class="in" id="regSaf" inputmode="numeric" placeholder="0"></label>
+            <label class="fld"><span>Meta del día</span><input class="in" id="pMeta" inputmode="numeric" placeholder="130"></label>
+          </div>
+          <button class="mini ok" id="bInicioOk">✔ Listo</button>
+        </div>
+      </div>
+
+      <div class="fld-row" id="fichasRow">
+        <div class="fld-l"><b>Fichas entregadas hasta el #</b><small>Última ficha sin cita que ya diste</small></div>
+        <div class="step"><button data-step="-1" data-for="regTurnos" aria-label="Menos">−</button><input class="in" id="regTurnos" inputmode="numeric" placeholder="0"><button data-step="1" data-for="regTurnos" aria-label="Más">+</button></div>
+      </div>
+
+      <div class="fld-row" id="filaRow">
+        <div class="fld-l"><b id="filaLbl">Personas en fila</b><small id="regFilaS">Cuenta a todos los que tienen turno o cita y no han pasado</small></div>
+        <div class="step"><button data-step="-1" data-for="regFila" aria-label="Menos">−</button><input class="in" id="regFila" inputmode="numeric" placeholder="?"><button data-step="1" data-for="regFila" aria-label="Más">+</button></div>
+      </div>
+
+      <div class="al bad hidden" id="pSisBanner"></div>
+
+      <details class="ajustes" id="ajustes">
+        <summary><span>⚙️ Ajustes del día</span><small id="ajustesRes"></small></summary>
+        <div class="params-grid">
+          <div class="param-row">
+            <label class="sw"><input type="checkbox" id="pComidasOn"><span>Modo Comidas <small style="color:var(--muted);font-weight:500">(fin de semana / festivo · 1 h c/u)</small></span></label>
+            <div class="comidas-times hidden" id="pComidasBox">
+              <label for="pComV2">Itzel (V2)</label>
+              <input class="in" type="time" id="pComV2" step="1800">
+              <small id="pComV2Fin" style="color:var(--muted);font-size:12.5px"></small>
+              <label for="pComV1">Luis (V1)</label>
+              <input class="in" type="time" id="pComV1" step="1800">
+              <small id="pComV1Fin" style="color:var(--muted);font-size:12.5px"></small>
+            </div>
+          </div>
+
+          <div class="param-row">
+            <span class="lbl-p">Citas SAF válidas estimadas</span>
+            <input class="in" id="pSafValidas" inputmode="numeric" style="width:82px;text-align:center" placeholder="0">
+            <button class="mini yel" id="bSafRech">+1 SAF rechazada</button>
+            <span class="help" id="pSafHelp"></span>
+          </div>
+
+          <div class="param-row">
+            <span class="lbl-p">Estado del sistema</span>
+            <div class="seg sis" id="pSisSeg">
+              <button data-sis="normal" class="normal">Normal (5%)</button>
+              <button data-sis="lento" class="lento">Lento (15%)</button>
+              <button data-sis="muy_lento" class="muy_lento">Muy lento (25%)</button>
+            </div>
+            <button class="mini warn" id="bPausaSis">⏸ Sistema caído</button>
+            <label class="help" for="pMinPerdidos">Min. perdidos</label>
+            <input class="in" id="pMinPerdidos" inputmode="numeric" style="width:68px;text-align:center" value="0">
+          </div>
+        </div>
+      </details>
     </div>
-    <div class="al hidden" id="turnosEstado" style="margin-top:10px"></div>
+
+    <div class="card">
+      <h2 class="sec"><span>🧮 Resultado</span><small class="calc-tag">calculado</small></h2>
+      <div class="veredicto" id="pVeredicto"></div>
+      <div class="msg" id="turnosLinea"></div>
+      <details class="fold">
+        <summary><span>¿Por qué? (ver cálculo)</span><small id="pCalcHora"></small></summary>
+        <table class="calc" id="pCalc"></table>
+      </details>
+      <details class="fold">
+        <summary><span>Plan por hora</span><small>fichas y horario de regreso</small></summary>
+        <div class="al warn hidden" id="pFranjasAviso" style="margin-bottom:10px"></div>
+        <div class="msg" id="pFranjasMeta" style="margin-top:0;margin-bottom:8px"></div>
+        <div class="grid-wrap"><table class="res franjas" id="pFranjas"></table></div>
+        <button class="mini ok" id="bFijarPlan" style="margin-top:10px">📌 Marcar fichas entregadas</button>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Para tomar en cuenta <small>se actualiza solo</small></h2>
+      <div class="alerts" id="pAlerts"></div>
+      <button class="mini hidden" id="bMasAlertas" style="margin-top:8px">Ver más</button>
+    </div>
   </section>
 
-  <!-- ================= PROYECCIÓN (todos) ================= -->
-  <section id="vProy" class="hidden" style="display:grid;gap:14px">
-    <div class="veredicto" id="pVeredicto"></div>
+  <!-- ================= PESTAÑA: REPORTES ================= -->
+  <section class="tab hidden" id="tRep">
+    <div class="card" id="vRep">
+      <h2>Reportes a superiores <small>Aviso 10 min antes · cifras acumuladas del día</small></h2>
+      <div class="msg" style="margin:0 0 10px">Campos blancos = escribes tú · números en azul = 🧮 calculados. Personas en fila viene de la pestaña Turnos; puedes cambiarla aquí.</div>
+      <div class="rep" id="repBox"></div>
+      <div class="msg">9:00 am usa Citas SEMOVI y SAF de «Inicio del día» · 12:00, 3:00 y 6:00 pm: Nueva Permanente = NP + Rep. NP + Digital NP · Digitales a físicas = solo Digital NP (DNP), que <b>ya va incluido</b> en Nueva Permanente (es un desglose, no se suma aparte) · Otras = todas las micas verdes (incluye Digital 3 años). Total del día = Nueva Permanente + Otras.</div>
+    </div>
+  </section>
+
+  <!-- ================= PESTAÑA: DÍA ================= -->
+  <section class="tab stack hidden" id="tDia">
     <div class="card">
-      <h2><span>Proyección del día</span>
-        <span class="frow" style="margin:0"><label style="width:auto">Meta del día</label><input class="in" id="pMeta" inputmode="numeric" style="width:80px;text-align:center">
-        <button class="mini" id="bVolver">← Volver a la captura</button></span></h2>
-      <div class="params-grid">
-        <div class="param-row">
-          <label class="sw"><input type="checkbox" id="pComidasOn"><span>Modo Comidas <small style="color:var(--muted);font-weight:500">(fin de semana / festivo · 1 h c/u)</small></span></label>
-          <div class="comidas-times hidden" id="pComidasBox">
-            <label for="pComV2">Itzel (V2)</label>
-            <input class="in" type="time" id="pComV2" step="1800">
-            <small id="pComV2Fin" style="color:var(--muted);font-size:12px"></small>
-            <label for="pComV1">Luis (V1)</label>
-            <input class="in" type="time" id="pComV1" step="1800">
-            <small id="pComV1Fin" style="color:var(--muted);font-size:12px"></small>
-          </div>
-        </div>
-
-        <div class="param-row">
-          <span class="lbl-p">Citas SAF válidas estimadas</span>
-          <input class="in" id="pSafValidas" inputmode="numeric" style="width:82px;text-align:center" placeholder="0">
-          <button class="mini yel" id="bSafRech">+1 SAF rechazada</button>
-          <span class="help" id="pSafHelp"></span>
-        </div>
-
-        <div class="param-row">
-          <span class="lbl-p">Estado del sistema</span>
-          <div class="seg sis" id="pSisSeg">
-            <button data-sis="normal" class="normal">Normal (5%)</button>
-            <button data-sis="lento" class="lento">Lento (15%)</button>
-            <button data-sis="muy_lento" class="muy_lento">Muy lento (25%)</button>
-          </div>
-          <button class="mini warn" id="bPausaSis">⏸ Sistema caído</button>
-          <label class="help" for="pMinPerdidos">Min. perdidos</label>
-          <input class="in" id="pMinPerdidos" inputmode="numeric" style="width:68px;text-align:center" value="0">
-        </div>
-        <div class="al bad hidden" id="pSisBanner"></div>
-      </div>
+      <h2 class="sec"><span>Avance del día</span><small class="calc-tag">calculado</small></h2>
+      <div class="prog" id="prog"></div>
       <div class="pk">
         <div class="stat"><div class="l">Licencias hasta ahora</div><div class="v" id="pLic">0</div><div class="s" id="pLicS"></div></div>
         <div class="stat"><div class="l">Ritmo real</div><div class="v" id="pRitmo">—</div><div class="s" id="pRitmoS"></div></div>
         <div class="stat" id="pProyBox"><div class="l">Proyección a las 20:30</div><div class="v" id="pProy">—</div><div class="s" id="pProyS"></div></div>
         <div class="stat"><div class="l">Ritmo necesario para la meta</div><div class="v" id="pNec">—</div><div class="s" id="pNecS"></div></div>
-        <div class="stat hero"><div class="l">Turnos sin cita nuevos</div><div class="v" id="pTurnos">—</div><div class="s" id="pTurnosS">fichas hasta 20:00 (20:00–20:30 colchón)</div></div>
       </div>
     </div>
 
-    <div class="card">
-      <h2><span>Licencias acumuladas y proyección</span><button class="mini" id="bPng">⬇ Descargar gráfica (PNG)</button></h2>
+    <details class="card" id="chartCard">
+      <summary><span>Gráfica completa</span><small>acumulado y proyección ▾</small></summary>
+      <div style="text-align:right;margin-bottom:8px"><button class="mini" id="bPng">⬇ Descargar gráfica (PNG)</button></div>
       <div class="chart-wrap" id="pChartWrap"><div id="pChart"></div></div>
       <div class="leg">
         <span><i style="border-color:#2be4f2"></i>Real</span>
@@ -398,58 +603,27 @@
         <span><i style="border-color:#ffc22e;border-top-style:dashed"></i>Meta</span>
         <span>◆ Cortes enviados (12:00, 15:00, 18:00)</span>
       </div>
-    </div>
-
-    <div class="two">
-      <div class="card">
-        <h2>¿Cuántos turnos sin cita dar? <small id="pCalcHora"></small></h2>
-        <table class="calc" id="pCalc"></table>
-        <div class="frow" style="margin-top:10px"><label style="width:auto">Turnos a dar (sin cita)</label>
-          <input class="in" id="pTurnosPlan" inputmode="numeric" style="width:80px;text-align:center" placeholder="?">
-          <label style="width:auto">Personas en fila ahora</label>
-          <input class="in" id="pFila" inputmode="numeric" style="width:80px;text-align:center" placeholder="?"><span class="msg" id="pFilaS" style="margin:0"></span></div>
-        <div class="msg">Cuenta en la fila a todos los que ya tienen turno o cita y no han pasado, aunque hayan salido un momento.</div>
-      </div>
-      <div class="card">
-        <h2>Licencias por hora <small>la hora actual va en azul</small></h2>
-        <div class="chart-wrap" id="pBarsWrap"><div id="pBars"></div></div>
-        <div class="msg" id="pBarsS"></div>
-      </div>
-    </div>
+    </details>
 
     <div class="card">
-      <h2><span>Plan de turnos por hora (Ronda 11:00 am)</span><button class="mini ok" id="bFijarPlan">📌 Fijar total como turnos del día</button></h2>
-      <div class="al warn hidden" id="pFranjasAviso" style="margin-bottom:10px"></div>
-      <div class="msg" id="pFranjasMeta" style="margin-top:0;margin-bottom:8px"></div>
-      <div class="grid-wrap"><table class="res franjas" id="pFranjas"></table></div>
-    </div>
-
-    <div class="card">
-      <h2>Para tomar en cuenta <small>se actualiza solo</small></h2>
-      <div class="alerts" id="pAlerts"></div>
+      <h2>Licencias por hora <small>la hora actual va en azul</small></h2>
+      <div class="chart-wrap" id="pBarsWrap"><div id="pBars"></div></div>
+      <div class="msg" id="pBarsS"></div>
     </div>
 
     <div class="card">
       <h2>Resumen del día</h2>
       <div class="rgrid" id="pRes"></div>
     </div>
-  </section>
 
-  <!-- ================= REPORTES 9:00, 12:00, 15:00 Y 18:00 (operadores) ================= -->
-  <section class="card hidden" id="vRep">
-    <h2>Reportes a superiores <small>Aviso 10 minutos antes (9:00, 12:00, 15:00 y 18:00) · cifras acumuladas del día</small></h2>
-    <div class="rep" id="repBox"></div>
-    <div class="msg">9:00 am usa Citas SEMOVI y SAF capturadas arriba · 12:00, 3:00 y 6:00 pm: Nueva Permanente = NP + Rep. NP + Digital NP · Digitales a físicas = solo Digital NP (DNP), que <b>ya va incluido</b> en Nueva Permanente (es un desglose, no se suma aparte) · Otras = todas las micas verdes (incluye Digital 3 años). Total del día = Nueva Permanente + Otras.</div>
+    <details class="card" id="vRes">
+      <summary><span>Desglose del Corte Final</span><small>por hora y por trámite ▾</small></summary>
+      <div class="two">
+        <div class="grid-wrap"><table class="res" id="resHoras"></table></div>
+        <div class="grid-wrap"><table class="res" id="resTram"></table></div>
+      </div>
+    </details>
   </section>
-
-  <!-- ================= RESUMEN (todos, bajo demanda) ================= -->
-  <details class="card hidden" id="vRes">
-    <summary><span>Resumen del día</span><small>Toca para ver el desglose del Corte Final ▾</small></summary>
-    <div class="two">
-      <div class="grid-wrap"><table class="res" id="resHoras"></table></div>
-      <div class="grid-wrap"><table class="res" id="resTram"></table></div>
-    </div>
-  </details>
 </main>
 
 <!-- Panel para marcar -->
@@ -517,9 +691,11 @@ function toast(texto, { undo = null, warn = false, ms } = {}) {
 function hideToast() { const el = $("#toast"); el.className = "toast hidden"; el._undo = null; clearTimeout(toastT); }
 
 function syncAvisoTop() {
-  const h = $("header");
-  const sticky = h && getComputedStyle(h).position === "sticky";
-  document.documentElement.style.setProperty("--aviso-top", sticky ? `${h.offsetHeight + 8}px` : "8px");
+  const h = $("header"), tb = $("#tabbar");
+  const hh = h ? h.offsetHeight : 0;
+  document.documentElement.style.setProperty("--hdr-h", `${hh}px`);
+  const tbSticky = tb && !tb.classList.contains("hidden") && getComputedStyle(tb).position === "sticky";
+  document.documentElement.style.setProperty("--aviso-top", `${hh + (tbSticky ? tb.offsetHeight + 10 : 0) + 8}px`);
 }
 window.addEventListener("resize", syncAvisoTop);
 
@@ -591,7 +767,9 @@ const COMIDAS_DEF = { activo: false, v2Ini: "15:30", v1Ini: "16:30" };
 const SIS_DEF = { estado: "normal", pausaInicio: null, minPerdidos: 0 };
 const SIS_MARGEN = { normal: 0.05, lento: 0.15, muy_lento: 0.25 };
 const SIS_LABEL = { normal: "Normal (5%)", lento: "Lento (15%)", muy_lento: "Muy lento (25%)" };
-let VIEW = Corte.lsGet("corte-view", "captura");
+const TABS = { reg: "#tReg", turnos: "#tTurnos", rep: "#tRep", dia: "#tDia" };
+let TAB = Corte.lsGet("corte-tab", "reg");
+if (!TABS[TAB]) TAB = "reg";
 
 const fmtMin = m => { m = Math.round(m); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
 const hhmmToMin = s => { const [h, m] = String(s || "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
@@ -913,33 +1091,34 @@ function renderFranjas(all, d) {
     : `Ritmo ${ritmoTabla.toFixed(1)}/h · margen ${Math.round(d.margenPct * 100)}% · ${totalFichas} fichas sin cita restantes hasta las 20:00 (citas válidas por llegar: ${d.porLlegar}).`;
   const bf = $("#bFijarPlan");
   bf.disabled = d.m >= FIN_LICENCIAS;
-  bf.textContent = d.m >= FIN_LICENCIAS ? "📌 Horario de fichas cerrado" : `📌 Fijar ${lastPlanTotal} como turnos del día`;
+  bf.textContent = d.m >= FIN_LICENCIAS ? "📌 Horario de fichas cerrado" : `📌 Ya entregué las fichas hasta la #${lastPlanTotal}`;
   $("#pFranjas").innerHTML = `<tr><th>Franja / Regreso aprox.</th><th>Ventanillas</th><th>Capacidad útil</th><th>Fichas sin cita</th><th>Rango de turnos</th></tr>`
     + (rowsHtml.length ? rowsHtml.join("") : `<tr><td colspan="5">Jornada concluida (20:30).</td></tr>`);
 }
 
-/* ---------- veredicto rápido: ¿podemos dar más turnos? ---------- */
+/* ---------- veredicto: una sola respuesta, en número de ficha ---------- */
 function renderVeredicto(d, filaCritica) {
   const el = $("#pVeredicto");
-  const prelim = !d.confiable && !d.terminado ? " · preliminar (ritmo base hasta calibrar)" : "";
-  const base = d.turnosPlan != null ? Math.max(d.turnosPlan, d.tActual) : d.tActual;   // último turno ya entregado
+  const prelim = !d.confiable && !d.terminado ? " · preliminar (ritmo base hasta calibrar a las 11:00)" : "";
+  const base = d.turnosPlan != null ? Math.max(d.turnosPlan, d.tActual) : d.tActual;   // última ficha ya entregada
   const n = d.turnosNuevos;
-  let cls, txt, sub;
+  let cls, a, sub;
   if (d.terminado || d.m >= FIN_LICENCIAS) {
-    cls = "bad"; txt = "¿Podemos dar más turnos? → No, horario de fichas cerrado"; sub = "Después de las 20:00 solo se atiende a quien ya tiene turno o cita.";
+    cls = "bad"; a = "No: el horario de fichas ya cerró"; sub = "Después de las 20:00 solo se atiende a quien ya tiene ficha o cita.";
   } else if (filaCritica) {
-    cls = "bad"; txt = "¿Podemos dar más turnos? → No, la fila ya cubre el resto del día"; sub = `${d.fila.v} personas en fila ≈ ${(d.fila.v / d.ritmo).toFixed(1)} h de trabajo.`;
+    cls = "bad"; a = "No entregues más fichas"; sub = `La fila (${d.fila.v} personas ≈ ${(d.fila.v / d.ritmo).toFixed(1)} h de trabajo) ya cubre el resto del día.`;
   } else if (n <= 0) {
-    cls = "bad"; txt = "¿Podemos dar más turnos? → No, capacidad cubierta"; sub = `Citas por llegar y turnos ya dados llenan lo que cabe hasta las 20:00${prelim}.`;
+    cls = "bad"; a = "No entregues más fichas"; sub = `Capacidad cubierta: las citas por llegar y las fichas ya entregadas llenan hasta las 20:00${prelim}.`;
   } else if (n <= 5) {
-    cls = "warn"; txt = `¿Podemos dar más turnos? → Con cuidado: solo ${n} más, hasta #${base + n}`; sub = `Conviene cerrar la entrega pronto${prelim}.`;
+    cls = "warn"; a = `Con cuidado: solo hasta la ficha #${base + n}`; sub = `${n} ${n === 1 ? "ficha" : "fichas"} más · conviene cerrar la entrega pronto${prelim}.`;
   } else {
-    cls = "ok"; txt = `¿Podemos dar más turnos? → Sí, hasta #${base + n}`; sub = `${n} turnos sin cita nuevos (del #${base + 1} al #${base + n})${prelim}.`;
+    cls = "ok"; a = `Sí, hasta la ficha #${base + n}`; sub = `${n} fichas más (de la #${base + 1} a la #${base + n})${prelim}.`;
   }
   el.className = "veredicto " + cls;
-  el.innerHTML = `<span>${txt}</span><small>${sub}</small>`;
+  el.innerHTML = `<span class="v-q">¿Podemos dar más turnos sin cita?</span><span class="v-a">${a}</span><small>${sub}</small>`;
 }
 
+let alertasTodas = false;
 function renderProy(all, canc) {
   const d = proyData(all);
   const pm = $("#pMeta"); if (document.activeElement !== pm) pm.value = d.meta;
@@ -967,11 +1146,17 @@ function renderProy(all, canc) {
   const sb = $("#pSisBanner");
   if (d.sis.pausaInicio) {
     sb.className = "al bad";
-    sb.innerHTML = `<span>⛔</span><span>Sistema caído desde las ${hhmm(d.sis.pausaInicio)} · ${Math.round(d.minPausaActiva)} min en esta pausa (${Math.round(d.minCaida)} min perdidos hoy).</span>`;
+    sb.innerHTML = `<span>⛔</span><span>Sistema caído desde las ${hhmm(d.sis.pausaInicio)} · ${Math.round(d.minPausaActiva)} min en esta pausa (${Math.round(d.minCaida)} min perdidos hoy).</span><button class="mini ok" data-reanudar>▶ Reanudar sistema</button>`;
   } else {
     sb.className = "al hidden";
     sb.innerHTML = "";
   }
+  // resumen de «Ajustes del día» visible aunque esté plegado
+  const sisTxt = d.sis.pausaInicio ? "⛔ Sistema caído" : { normal: "Sistema normal", lento: "Sistema lento", muy_lento: "Sistema muy lento" }[d.sis.estado];
+  const comTxt = d.comidas.activo ? `Comidas ${d.comidas.v2Ini} / ${d.comidas.v1Ini}` : "Sin comidas";
+  const safTxt = d.safValidas != null ? `SAF válidas ${d.safEfectivas} de ${d.regF}` : "SAF: todas válidas";
+  $("#ajustesRes").textContent = `${sisTxt} · ${comTxt} · ${safTxt}`;
+  renderTurnosInputs(d);
 
   $("#pLic").textContent = d.total;
   const caidaNota = d.minCaida >= 1 ? ` − ${Math.round(d.minCaida)} min caída` : "";
@@ -991,10 +1176,19 @@ function renderProy(all, canc) {
     `${d.meta - d.total} licencias en ` + (d.comidas.activo ? `${d.hRestCierre.toFixed(1)} h efectivas` : `${Math.floor(d.hRest)} h ${Math.round((d.hRest % 1) * 60)} min`)
     + (d.confiable && d.necesario > d.ritmo ? ` (${Math.round((d.necesario / d.ritmo - 1) * 100)} % más rápido)` : "");
 
-  $("#pTurnos").textContent = d.m >= FIN_LICENCIAS ? 0 : d.turnosNuevos;
-  $("#pTurnosS").textContent = d.turnosPlan != null
-    ? `${d.turnosRestantesCap} restantes totales − ${d.turnosPend} ya dados pendientes`
-    : "fichas hasta 20:00 (20:00–20:30 colchón)";
+  // Día: barra de avance (sustituye a la gráfica ancha en el celular)
+  const finP = d.terminado ? d.total : d.proyeccion;
+  const topP = Math.max(d.meta, finP, d.total, 1);
+  const okP = finP >= d.meta;
+  const pctP = v => Math.min(100, v / topP * 100).toFixed(1);
+  $("#prog").innerHTML = `<div class="prog-top"><b>${d.total}</b> de ${d.meta} licencias <span>· ${d.terminado ? "jornada cerrada" : d.antes ? "aún no inicia" : `al ritmo actual cierran con ≈ ${d.proyeccion}`}</span></div>
+    <div class="prog-bar"><i style="width:${pctP(d.total)}%"></i><em class="meta" style="left:${pctP(d.meta)}%" title="Meta ${d.meta}"></em>${!d.terminado && !d.antes ? `<em class="${okP ? "ok" : "bad"}" style="left:${pctP(d.proyeccion)}%" title="Proyección ≈ ${d.proyeccion}"></em>` : ""}</div>
+    <div class="prog-leg"><span>0</span><span>${okP ? "✔ alcanza la meta" : `faltarían ≈ ${d.meta - finP}`}</span><span>meta ${d.meta}</span></div>`;
+
+  // Turnos: línea de contexto bajo el veredicto
+  const ti = infoTurnos(all);
+  $("#turnosLinea").textContent = `Atendiendo: ${ti.actual ? "#" + ti.actual : "—"} · Fichas entregadas hasta: ${d.turnosPlan != null ? "#" + d.turnosPlan : "— (captúralo arriba)"}`
+    + `${d.turnosPend ? ` · ${d.turnosPend} con ficha por pasar` : ""} · Citas por llegar: ${d.porLlegar}`;
 
   // cálculo de turnos (hasta las 20:00; 20:00-20:30 colchón de rezagos y cuadre)
   $("#pCalcHora").textContent = `calculado a las ${fmtMin(d.m)}`;
@@ -1004,13 +1198,8 @@ function renderProy(all, canc) {
     <tr><td>Licencias que caben hasta las 20:00<small>${d.ritmo.toFixed(1)}/h × ${effTxt} h efectivas${d.comidas.activo ? " (desc. comidas)" : ""} · 20:00–20:30 colchón</small></td><td>${d.caben}</td></tr>
     <tr><td>− Citas válidas por llegar<small>SEMOVI ${d.regS}−${d.lS}=${d.porLlegarS} · SAF ${safSub}−${d.lF}=${d.porLlegarF}</small></td><td>− ${d.porLlegar}</td></tr>
     <tr><td>− Margen de seguridad (${Math.round(d.margenPct * 100)} %)<small>sistema: ${SIS_LABEL[d.sis.estado]}</small></td><td>− ${d.margen}</td></tr>
-    ${d.turnosPlan != null ? `<tr><td>− Turnos sin cita ya otorgados pendientes<small>plan ${d.turnosPlan} − ${d.tActual} atendidos/saltados</small></td><td>− ${d.turnosPend}</td></tr>` : ""}
-    <tr class="tot"><td>Turnos sin cita nuevos que se pueden dar</td><td>${d.m >= FIN_LICENCIAS ? 0 : d.turnosNuevos}</td></tr>`;
-  const pf = $("#pFila");
-  if (document.activeElement !== pf) pf.value = d.fila ? d.fila.v : "";
-  const pt = $("#pTurnosPlan");
-  if (document.activeElement !== pt) pt.value = d.turnosPlan != null ? d.turnosPlan : "";
-  $("#pFilaS").textContent = d.fila ? `actualizado ${hhmm(d.fila.t)}` : "";
+    ${d.turnosPlan != null ? `<tr><td>− Fichas ya entregadas que faltan por pasar<small>entregadas hasta #${d.turnosPlan} − ${d.tActual} atendidos/saltados</small></td><td>− ${d.turnosPend}</td></tr>` : ""}
+    <tr class="tot"><td>Fichas nuevas que se pueden dar<small>${d.m < FIN_LICENCIAS && d.turnosNuevos > 0 ? `es decir, hasta la ficha #${(d.turnosPlan != null ? Math.max(d.turnosPlan, d.tActual) : d.tActual) + d.turnosNuevos}` : "no caben más"}</small></td><td>${d.m >= FIN_LICENCIAS ? 0 : d.turnosNuevos}</td></tr>`;
 
   // gráficas y franjas
   $("#pChart").innerHTML = chartSVG(d, "dark");
@@ -1050,7 +1239,10 @@ function renderProy(all, canc) {
   if (!A.length) A.push(["ok", "Todo en orden por ahora."]);
   const GRAV = { bad: 0, warn: 1, ok: 2, "": 3 };
   A.sort((a, b) => (GRAV[a[0]] ?? 3) - (GRAV[b[0]] ?? 3));   // rojas primero (orden estable)
-  $("#pAlerts").innerHTML = A.map(([c, t]) => `<div class="al ${c}"><span>${c === "bad" ? "⛔" : c === "warn" ? "⚠️" : c === "ok" ? "✅" : "ℹ️"}</span><span>${t}</span></div>`).join("");
+  const bm = $("#bMasAlertas");
+  bm.classList.toggle("hidden", A.length <= 3);
+  bm.textContent = alertasTodas ? "Ver menos" : `Ver ${A.length - 3} más`;
+  $("#pAlerts").innerHTML = (alertasTodas ? A : A.slice(0, 3)).map(([c, t]) => `<div class="al ${c}"><span>${c === "bad" ? "⛔" : c === "warn" ? "⚠️" : c === "ok" ? "✅" : "ℹ️"}</span><span>${t}</span></div>`).join("");
 
   // resumen
   const c = cifras(all), t = infoTurnos(all);
@@ -1065,14 +1257,12 @@ function renderProy(all, canc) {
     <div class="rg"><h4>Personas</h4>${ln("Hombres", H + pct(H, all.length))}${ln("Mujeres", M + pct(M, all.length))}${ln("Con cita", (all.length - S) + pct(all.length - S, all.length))}${ln("Sin cita", S + pct(S, all.length))}</div>
     <div class="rg"><h4>Ventanillas</h4>${ln("Ventanilla 1", v1 + pct(v1, all.length))}${ln("Ventanilla 2", v2 + pct(v2, all.length))}${ln("Minutos por licencia (aprox.)", d.confiable ? (120 / d.ritmo).toFixed(1) : "—")}</div>
     <div class="rg"><h4>Citas</h4>${ln("SEMOVI atendidas / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("SAF válidas / lista", `${d.lF} / ${d.safEfectivas}${d.safValidas != null ? ` (de ${d.regF})` : ""}`)}${ln("Válidas por llegar", d.porLlegar)}</div>
-    <div class="rg"><h4>Turnos sin cita</h4>${ln("Planeados", d.turnosPlan != null ? d.turnosPlan : "—")}${d.turnosPend != null ? ln("Pendientes (del plan)", d.turnosPend) : ""}${ln("Turno actual", t.actual ? "#" + t.actual : "—")}${ln("Atendidos", t.atendidos)}${ln("Saltados", t.saltados.length)}${ln("Siguiente", "#" + t.siguiente)}</div>
+    <div class="rg"><h4>Turnos sin cita</h4>${ln("Fichas entregadas hasta", d.turnosPlan != null ? "#" + d.turnosPlan : "—")}${d.turnosPend != null ? ln("Con ficha, por pasar", d.turnosPend) : ""}${ln("Turno actual", t.actual ? "#" + t.actual : "—")}${ln("Atendidos", t.atendidos)}${ln("Saltados", t.saltados.length)}${ln("Siguiente", "#" + t.siguiente)}</div>
     <div class="rg"><h4>Micas</h4>${ln("Canceladas verdes", cv)}${ln("Canceladas moradas", cm)}${ln("Micas usadas (emitidas + canceladas)", all.length + nCanc)}</div>`;
 }
 
 /* ---------- interacción del apartado ---------- */
-function setView(v) { VIEW = v; Corte.lsSet("corte-view", v); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-$("#bProy").onclick = () => setView(VIEW === "proy" ? "captura" : "proy");
-$("#bVolver").onclick = () => setView("captura");
+function setTab(t) { if (!TABS[t]) return; TAB = t; Corte.lsSet("corte-tab", t); closeMenu(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 async function saveFila(raw) {
   const v = raw === "" ? null : { v: num(raw), t: Date.now(), por: role || "" };
   await store.set(FECHA, "proy/fila", v);
@@ -1125,8 +1315,6 @@ $("#bFijarPlan").onclick = () => {
   store.set(FECHA, "proy/turnosPlan", lastPlanTotal);
 };
 $("#pMeta").onchange = e => store.set(FECHA, "proy/meta", num(e.target.value) || null);
-$("#pTurnosPlan").onchange = e => saveTurnosPlan(e.target.value);
-$("#pFila").onchange = e => saveFila(e.target.value);
 // Tooltip sobre puntos y barras (mouse y toque en celular)
 const tip = $("#pTip");
 function showTip(el, x, y) {
@@ -1179,36 +1367,36 @@ let nextCap = null, lastTickKey = "";
 function renderSeg() { $$(".seg button[data-color]").forEach(b => b.classList.toggle("sel", b.dataset.color === cColor)); }
 function render() {
   lastTickKey = tickKey();
-  const proy = VIEW === "proy";
-  $("#pick").classList.toggle("hidden", proy || !!role);
-  $("#vVent").classList.toggle("hidden", proy || !role);
-  $("#vCitasFila").classList.toggle("hidden", proy || !role);
-  $("#vRes").classList.toggle("hidden", proy || !role);
-  $("#vRep").classList.toggle("hidden", proy || !role);
-  $("#vProy").classList.toggle("hidden", !proy);
-  $$(".chip[data-role]").forEach(c => c.classList.toggle("sel", !proy && c.dataset.role === role));
-  $("#bProy").classList.toggle("sel", proy);
+  for (const [t, sel] of Object.entries(TABS)) $(sel).classList.toggle("hidden", TAB !== t);
+  $$("#tabbar [data-tab]").forEach(b => b.classList.toggle("sel", b.dataset.tab === TAB));
+  $("#pick").classList.toggle("hidden", !!role);
+  $("#vVent").classList.toggle("hidden", !role);
+  const hw = $("#hdrWho");
+  hw.textContent = role ? whoTxt() : "Elige tu ventanilla";
+  hw.className = "hdr-who " + (role || "");
+  $$("#menu [data-role]").forEach(b => b.classList.toggle("actual", b.dataset.role === role));
   const all = marks(DAY);
   const canc = Object.entries(DAY.canc || {});
-  if (proy) {
-    renderProy(all, canc);   // los campos con el cursor no se sobrescriben
-    if (role && !document.querySelector("#repBox input:focus")) renderRep(all);
-    else if (!role) $("#aviso").className = "aviso hidden";
-    syncAvisoTop();
-    return;
-  }
-  if (role) {
-    renderTurnos(all);
-    renderCitasFila(all);
-    renderVent(all, canc);
-    if ($("#vRes").open) renderRes(all, canc);
-    if (!document.querySelector("#repBox input:focus")) renderRep(all);
-  } else {
-    $("#aviso").className = "aviso hidden";
-  }
+  renderProy(all, canc);            // Turnos y Día (los campos con el cursor no se sobrescriben)
+  if (role) { renderTurnos(all); renderVent(all, canc); }
+  if ($("#vRes").open) renderRes(all, canc);
+  if (!document.querySelector("#repBox input:focus")) renderRep(all);
   syncAvisoTop();
 }
 
+// Una casilla de la cuadrícula (la misma para computadora y celular)
+function cellMarkup(h, s, m, ch, isNext) {
+  if (m && m.p) {
+    const t = TR[m.tr] || {}, past = h < ch;
+    const citaTag = m.cita === "saf" ? ` · <span class="c-saf">SAF</span>` : m.cita === "semovi" ? ` · <span class="c-sem">SEM</span>` : "";
+    return `<div class="cell done ${t.mica || ""} ${past ? "past" : ""}" data-h="${h}" data-s="${s}">
+      ${past ? '<span class="lk" title="Hora cerrada · toca para corregir">🔒</span>' : ""}<span class="p">${m.p}${citaTag}</span><span class="t">${m.tr}</span><span class="ts">${hhmm(m.t)}</span></div>`;
+  }
+  if (h === ch) return `<div class="cell open ${isNext ? "next" : ""}" data-h="${h}" data-s="${s}"><span class="wm">${s}</span></div>`;
+  return `<div class="cell ${h < ch ? "lock" : "future"}"><span class="wm">${s}</span></div>`;
+}
+
+let hpastOpen = {};   // horas anteriores abiertas en el celular
 function renderVent(all, canc) {
   const ch = curHour();
   const mine = all.filter(m => m.v === role);
@@ -1217,69 +1405,88 @@ function renderVent(all, canc) {
   $("#sTotal").textContent = all.length;
   $("#sCanc").textContent = canc.length;
   $("#gTitle").textContent = `Licencias de ${ROLES[role]}`;
-  const who = $("#who");
-  who.className = `who ${role}`;
-  who.innerHTML = `<span>${whoTxt()}</span><small>Lo que registres aquí queda a nombre de ${ROLES[role]}.</small>`;
 
   const g = ((DAY.v || {})[role]) || {};
   let nextSlot = null;
+  // Computadora: tabla completa de horas × casillas
   let html = `<tr><th></th>${HORAS.map(h => `<th class="${h === ch ? "now" : ""}">${h}:00</th>`).join("")}</tr>`;
   for (let s = 1; s <= CASILLAS; s++) {
     html += `<tr><td class="n">${s}</td>`;
     for (const h of HORAS) {
       const m = (g[h] || {})[s];
-      if (m && m.p) {
-        const t = TR[m.tr] || {};
-        const past = h < ch;
-        const citaTag = m.cita === "saf" ? ` · <span class="c-saf">SAF</span>` : m.cita === "semovi" ? ` · <span class="c-sem">SEM</span>` : "";
-        html += `<td><div class="cell done ${t.mica || ""} ${past ? "past" : ""}" data-h="${h}" data-s="${s}">
-          ${past ? '<span class="lk" title="Hora cerrada · toca para corregir">🔒</span>' : ""}<span class="p">${m.p}${citaTag}</span><span class="t">${m.tr}</span><span class="ts">${hhmm(m.t)}</span></div></td>`;
-      } else if (h === ch) {
-        const nx = nextSlot == null;
-        if (nx) nextSlot = s;
-        html += `<td><div class="cell open ${nx ? "next" : ""}" data-h="${h}" data-s="${s}"><span class="wm">${s}</span></div></td>`;
-      } else {
-        html += `<td><div class="cell ${h < ch ? "lock" : "future"}"><span class="wm">${s}</span></div></td>`;
-      }
+      let nx = false;
+      if (!(m && m.p) && h === ch && nextSlot == null) { nextSlot = s; nx = true; }
+      html += `<td>${cellMarkup(h, s, m, ch, nx)}</td>`;
     }
     html += `</tr>`;
   }
   $("#grid").innerHTML = html;
 
+  // Celular: la hora actual en grande y las horas anteriores plegadas
   const inHorario = HORAS.includes(ch);
+  let mob = "";
+  if (inHorario) {
+    const gh = g[ch] || {};
+    const n = Object.values(gh).filter(m => m && m.p).length;
+    mob += `<div class="hnow-t">${ch}:00 · ${n} de ${CASILLAS}<small>hora actual</small></div>
+      <div class="slots">${Array.from({ length: CASILLAS }, (_, i) => i + 1).map(s => cellMarkup(ch, s, gh[s], ch, s === nextSlot)).join("")}</div>`;
+  } else {
+    mob += `<div class="msg" style="margin:0">Fuera de horario de captura (9:00–20:59).</div>`;
+  }
+  const pasadas = HORAS.filter(h => h < ch && Object.values(g[h] || {}).some(m => m && m.p)).reverse();
+  if (pasadas.length) {
+    mob += `<div class="hpast-t">Horas anteriores</div>` + pasadas.map(h => {
+      const gh = g[h] || {};
+      const ss = Object.keys(gh).map(Number).filter(s => gh[s] && gh[s].p).sort((a, b) => a - b);
+      return `<details class="hpast" data-h="${h}" ${hpastOpen[h] ? "open" : ""}><summary><span>${h}:00 · ${ss.length} ${ss.length === 1 ? "licencia" : "licencias"}</span><small>toca una para corregir</small></summary>
+        <div class="slots">${ss.map(s => cellMarkup(h, s, gh[s], ch, false)).join("")}</div></details>`;
+    }).join("");
+  }
+  $("#gMob").innerHTML = mob;
+
   nextCap = inHorario && nextSlot ? { h: ch, s: nextSlot } : null;
   const bn = $("#bNextLic");
   bn.disabled = !nextCap;
   bn.textContent = !inHorario
     ? "Fuera de horario (9:00–20:59)"
     : nextSlot
-      ? `+ Registrar siguiente licencia (${ch}:00 · #${nextSlot})`
+      ? `+ Registrar licencia · ${ch}:00 #${nextSlot}`
       : `Hora ${ch}:00 completa (${CASILLAS}/${CASILLAS})`;
 
   // Canceladas
   renderSeg();
   $("#cList").innerHTML = canc.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, c]) =>
-    `<span class="tag ${c.color}">${c.folio}<button title="Borrar" data-delc="${id}">✕</button></span>`).join("") || `<span class="msg">Sin micas canceladas hoy.</span>`;
+    `<span class="tag ${c.color}">${c.folio} (${c.color === "verde" ? "V" : "M"})<button title="Borrar" data-delc="${id}">✕</button></span>`).join("") || `<span class="msg">Sin micas canceladas hoy.</span>`;
 }
 
-function renderTurnosEstado(all) {
-  const el = $("#turnosEstado");
-  if (!el) return;
-  const ev = evalTurnosPlan(proyData(all));
-  if (!ev) { el.className = "al hidden"; el.innerHTML = ""; return; }
-  const [cls, icon, txt] = ev;
-  el.className = `al ${cls}`;
-  el.innerHTML = `<span>${icon}</span><span>${txt}</span>`;
-}
-function renderCitasFila(all) {
-  const o = DAY.ofi || {}, P = DAY.proy || {}, f = P.fila;
+// Pestaña Turnos: lo que escribe el usuario
+let inicioEdit = false, inicioTocado = false;
+document.addEventListener("focusin", e => { if (e.target.closest && e.target.closest("#inicioForm")) inicioTocado = true; });
+function renderTurnosInputs(d) {
+  const o = DAY.ofi || {}, f = d.fila;
   ["regSemovi", "regSaf"].forEach(k => { const i = $("#" + k); if (document.activeElement !== i) i.value = o[k] ?? ""; });
+  // Inicio del día: formulario hasta que se captura; después, una línea con ✎ Editar
+  // Se pliega solo con «✔ Listo» (o si otro equipo ya capturó y aquí nadie lo ha tocado):
+  // así no desaparece mientras se pasa de un campo a otro.
+  const listo = Corte.lsGet(`corte-inicio-${FECHA}`, false);
+  const enForm = $("#inicioForm").contains(document.activeElement);
+  const faltan = o.regSemovi == null || o.regSaf == null;
+  const showForm = inicioEdit || enForm || (!listo && (faltan || inicioTocado));
+  $("#inicioForm").classList.toggle("hidden", !showForm);
+  $("#inicioRes").classList.toggle("hidden", showForm);
+  $("#inicioRes").innerHTML = `<span>☀️ Citas hoy: SEMOVI <b>${o.regSemovi ?? "—"}</b> · SAF <b>${o.regSaf ?? "—"}</b> · Meta <b>${d.meta}</b></span><button class="mini" data-inicio-edit>✎ Editar</button>`;
+
   const rt = $("#regTurnos");
-  if (document.activeElement !== rt) rt.value = P.turnosPlan != null ? P.turnosPlan : "";
+  if (document.activeElement !== rt) rt.value = d.turnosPlan != null ? d.turnosPlan : "";
   const rf = $("#regFila");
-  if (document.activeElement !== rf) rf.value = f && f.v != null ? f.v : "";
-  $("#regFilaS").textContent = f && f.v != null ? `actualizado ${hhmm(f.t)}${f.por ? ` · ${ROLES[f.por] || f.por}` : ""}` : "";
-  renderTurnosEstado(all);
+  if (document.activeElement !== rf) rf.value = f ? f.v : "";
+  const minFila = f ? nowMin() - (new Date(f.t).getHours() * 60 + new Date(f.t).getMinutes()) : null;
+  const stale = !d.antes && !d.terminado && (!f || minFila > 45);
+  $("#filaRow").classList.toggle("stale", stale);
+  $("#filaLbl").textContent = stale ? "¿Cuántas personas hay en fila ahora?" : "Personas en fila";
+  $("#regFilaS").textContent = f
+    ? `Actualizado ${hhmm(f.t)}${f.por ? ` · ${ROLES[f.por] || f.por}` : ""}${minFila > 45 ? ` (hace ${Math.round(minFila)} min)` : ""}`
+    : "Cuenta a todos los que tienen turno o cita y no han pasado";
 }
 
 function renderRes(all, canc) {
@@ -1352,55 +1559,72 @@ function beep() {
 }
 function repVals(r, d, live) {
   if (d.enviado) return d.enviado.cifras;
-  const fila = d.fila ?? (r.k === "9" && curHour() < 10 && DAY.proy && DAY.proy.fila ? DAY.proy.fila.v : undefined);
+  // Personas en fila: lo escrito en este reporte; si no, lo capturado en Turnos (cada reporte guarda su propia cifra al enviarse)
+  const fila = d.fila ?? (DAY.proy && DAY.proy.fila ? DAY.proy.fila.v : undefined);
   if (r.k === "9") {
     const o = DAY.ofi || {};
     return { oper: d.oper ?? 2, semovi: num(o.regSemovi), saf: num(o.regSaf), apoyos: d.apoyos ?? 1, fila };
   }
   return { ...live, fila, oper: d.oper ?? 2 };
 }
+let repOpen = {};   // reportes que el usuario abrió o cerró a mano
 function renderRep(all) {
   const live = cifras(all);
   const n = now(), m = n.getHours() * 60 + n.getMinutes();
-  $("#repBox").innerHTML = REPORTES.map(r => {
-    const d = (DAY.rep || {})[r.k] || {}, est = estadoReporte(r);
+  const ests = REPORTES.map(estadoReporte);
+  // Solo el siguiente reporte va abierto: el que toca ahora, si no el atrasado, si no el próximo
+  const foco = (REPORTES.find((r, i) => ests[i] === "activo") || REPORTES.find((r, i) => ests[i] === "vencido") || REPORTES.find((r, i) => ests[i] === "pronto") || {}).k;
+  const pf = DAY.proy && DAY.proy.fila;
+  const minPf = pf ? nowMin() - (new Date(pf.t).getHours() * 60 + new Date(pf.t).getMinutes()) : 0;
+  $("#repBox").innerHTML = REPORTES.map((r, i) => {
+    const d = (DAY.rep || {})[r.k] || {}, est = ests[i];
     const vals = repVals(r, d, live);
+    const open = repOpen[r.k] ?? (r.k === foco);
     const inp = (rf, val, ph = "") => d.enviado
       ? `<b>${val ?? "—"}</b>`
       : `<input class="in" inputmode="numeric" data-rk="${r.k}" data-rf="${rf}" value="${val ?? ""}"${ph ? ` placeholder="${ph}"` : ""}>`;
+    const filaSrc = !d.enviado && d.fila == null && pf
+      ? `<small class="fila-src ${minPf > 45 ? "stale" : ""}">de Turnos · ${hhmm(pf.t)}${minPf > 45 ? " · ¿sigue igual?" : ""}</small>` : "";
     const rows = r.k === "9"
       ? `<div class="rl"><span>Número de operadores en el turno</span>${inp("oper", vals.oper)}</div>
-         <div class="rl"><span>Citas SEMOVI</span><b>${vals.semovi ?? 0}</b></div>
-         <div class="rl"><span>Citas SAF</span><b>${vals.saf ?? 0}</b></div>
+         <div class="rl"><span>Citas SEMOVI</span><b class="auto">${vals.semovi ?? 0}</b></div>
+         <div class="rl"><span>Citas SAF</span><b class="auto">${vals.saf ?? 0}</b></div>
          <div class="rl"><span>Número de apoyos</span>${inp("apoyos", vals.apoyos)}</div>
-         <div class="rl"><span>Total de personas en fila</span>${inp("fila", vals.fila, "?")}</div>`
-      : `<div class="rl"><span>Número de personas en fila</span>${inp("fila", vals.fila, "?")}</div>
+         <div class="rl"><span>Total de personas en fila${filaSrc}</span>${inp("fila", vals.fila, "?")}</div>`
+      : `<div class="rl"><span>Número de personas en fila${filaSrc}</span>${inp("fila", vals.fila, "?")}</div>
          <div class="rl"><span>Número de operadores en turno</span>${inp("oper", vals.oper)}</div>
-         <div class="rl"><span>Número de licencias emitidas Nueva Permanente <small class="msg" style="display:inline">(NP + Rep. NP + DNP)</small></span><b>${vals.np}</b></div>
-         <div class="rl"><span>Número de Impresión de Digitales a Físicas <small class="msg" style="display:inline">(DNP, ya incluido arriba)</small></span><b>${vals.dig}</b></div>
-         <div class="rl"><span>Otras licencias emitidas</span><b>${vals.otras}</b></div>`;
-    return `<div class="rbox ${est === "activo" ? "activo" : est === "enviado" ? "enviado" : ""}">
-      <h3>Reporte ${r.label}<small class="msg" style="margin:0">${est === "enviado" ? `✔ Enviado ${hhmm(d.enviado.t)} por ${ROLES[d.enviado.por] || ""}` : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${r.h - 1}:${60 - AVISO_MIN}` : "Sin enviar"}</small></h3>
+         <div class="rl"><span>Número de licencias emitidas Nueva Permanente <small class="msg" style="display:inline">(NP + Rep. NP + DNP)</small></span><b class="auto">${vals.np}</b></div>
+         <div class="rl"><span>Número de Impresión de Digitales a Físicas <small class="msg" style="display:inline">(DNP, ya incluido arriba)</small></span><b class="auto">${vals.dig}</b></div>
+         <div class="rl"><span>Otras licencias emitidas</span><b class="auto">${vals.otras}</b></div>`;
+    const status = est === "enviado" ? `✔ Enviado ${hhmm(d.enviado.t)} por ${ROLES[d.enviado.por] || ""}`
+      : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${r.h - 1}:${60 - AVISO_MIN}` : "⚠️ Sin enviar";
+    return `<details class="rbox ${est === "activo" ? "activo" : est === "enviado" ? "enviado" : ""}" data-k="${r.k}" ${open ? "open" : ""}>
+      <summary><span>Reporte ${r.label}</span><small>${status}</small></summary>
       ${rows}
       <div class="rbtns">
         <button class="mini" data-copiar="${r.k}">Copiar mensaje</button>
         ${d.enviado ? `<button class="mini" data-reabrir="${r.k}">Corregir</button>` : `<button class="mini ok" data-enviar="${r.k}">Marcar como enviado</button>`}
-      </div></div>`;
+      </div></details>`;
   }).join("");
 
-  // Aviso arriba (solo operadores)
+  // Aviso arriba (solo con ventanilla elegida) y punto rojo en la pestaña
   const act = REPORTES.find(r => estadoReporte(r) === "activo");
+  $("#repDot").classList.toggle("hidden", !act || TAB === "rep");
   const av = $("#aviso");
-  if (act) {
+  if (act && role) {
     const faltan = act.h * 60 - m;
     const det = act.k === "9"
       ? "Operadores, citas SEMOVI, citas SAF, apoyos y personas en fila."
       : "Personas en fila, operadores, NP, digitales NP y otras.";
     av.className = "aviso pend";
-    av.innerHTML = `<span>⏰ Reporte de las ${act.label}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. ${det}</span><button class="mini" data-ir>Ver reporte</button>`;
+    av.innerHTML = `<span>⏰ Reporte de las ${act.label}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. ${det}</span>${TAB === "rep" ? "" : `<button class="mini" data-ir>Ver reporte</button>`}`;
     if (!sonado[act.k]) { sonado[act.k] = 1; Corte.lsSet(`corte-sonado-${FECHA}`, sonado); beep(); }
   } else av.className = "aviso hidden";
 }
+$("#repBox").addEventListener("click", e => {
+  const sm = e.target.closest("details.rbox > summary");
+  if (sm) repOpen[sm.parentElement.dataset.k] = !sm.parentElement.open;
+});
 document.addEventListener("change", e => {
   const i = e.target; if (!i.dataset || !i.dataset.rk) return;
   store.set(FECHA, `rep/${i.dataset.rk}/${i.dataset.rf}`, i.value === "" ? null : num(i.value));
@@ -1438,7 +1662,7 @@ document.addEventListener("click", async e => {
 
   // Reportes
   const b = e.target.closest("[data-copiar],[data-enviar],[data-reabrir],[data-ir]"); if (!b) return;
-  if (b.dataset.ir !== undefined) { if (VIEW === "proy") { VIEW = "captura"; Corte.lsSet("corte-view", VIEW); render(); } $("#vRep").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (b.dataset.ir !== undefined) { repOpen = {}; setTab("rep"); return; }
   const k = b.dataset.copiar || b.dataset.enviar || b.dataset.reabrir, r = REPORTES.find(x => x.k === k);
   const d = (DAY.rep || {})[k] || {};
   const vals = repVals(r, d, cifras(marks(DAY)));
@@ -1650,7 +1874,9 @@ $("#sheetBg").addEventListener("click", async e => {
 
 // Cerrar el panel con Escape
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !$("#sheetBg").classList.contains("hidden")) closeSheet();
+  if (e.key !== "Escape") return;
+  if (!$("#menu").classList.contains("hidden")) return closeMenu();
+  if (!$("#sheetBg").classList.contains("hidden")) closeSheet();
 });
 
 // Deshacer (10 s) desde el aviso flotante
@@ -1667,7 +1893,7 @@ $("#toast").addEventListener("click", async e => {
   ]);
 });
 
-$("#grid").addEventListener("click", e => {
+$("#gridCard").addEventListener("click", e => {
   const c = e.target.closest(".cell"); if (!c || !c.dataset.h) return;
   const h = +c.dataset.h, s = +c.dataset.s, ch = curHour();
   const m = markAt(role, h, s);
@@ -1677,7 +1903,12 @@ $("#grid").addEventListener("click", e => {
 });
 
 $("#bNextLic").onclick = () => { if (nextCap) openSheet(nextCap.h, nextCap.s); };
-$("#vRes").addEventListener("toggle", () => { if ($("#vRes").open && role) renderRes(marks(DAY), Object.entries(DAY.canc || {})); });
+$("#vRes").addEventListener("toggle", () => { if ($("#vRes").open) renderRes(marks(DAY), Object.entries(DAY.canc || {})); });
+// recordar qué horas anteriores dejó abiertas (celular)
+$("#gMob").addEventListener("click", e => {
+  const sm = e.target.closest("details.hpast > summary");
+  if (sm) hpastOpen[sm.parentElement.dataset.h] = !sm.parentElement.open;
+});
 
 /* ---------- micas canceladas ---------- */
 $$(".seg button[data-color]").forEach(b => b.onclick = () => { cColor = b.dataset.color; renderSeg(); });
@@ -1701,7 +1932,6 @@ $("#cList").addEventListener("click", async e => {
 
 /* ---------- citas y fila ---------- */
 ["regSemovi", "regSaf"].forEach(k => $("#" + k).onchange = e => {
-  if (!role) return;
   store.set(FECHA, `ofi/${k}`, e.target.value === "" ? null : num(e.target.value));
 });
 $("#regTurnos").onchange = e => saveTurnosPlan(e.target.value);
@@ -1709,22 +1939,57 @@ $("#regFila").onchange = e => saveFila(e.target.value);
 
 /* ---------- general ---------- */
 function msg(sel, t, cls = "") { const m = $(sel); m.textContent = t; m.className = "msg " + cls; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ""; m.className = "msg"; }, 6000); }
-$$(".chip[data-role]").forEach(c => c.onclick = () => {
+$$("[data-role]").forEach(c => c.onclick = () => {
   const nuevo = c.dataset.role;
-  if (role && role !== nuevo && !confirm(`Ahora estás como ${whoTxt(role)}.\n¿Cambiar a ${whoTxt(nuevo)}?\n\nLo que registres después quedará a nombre de ${ROLES[nuevo]}.`)) return;
-  role = nuevo; Corte.lsSet("corte-role", role); VIEW = "captura"; Corte.lsSet("corte-view", VIEW); render(); scrollToNow(); });
-$("#bCorte").onclick = () => window.open(`Final.html?fecha=${FECHA}`, "_blank");
+  closeMenu();
+  if (role === nuevo) { setTab("reg"); return; }
+  if (role && !confirm(`Ahora estás como ${whoTxt(role)}.\n¿Cambiar a ${whoTxt(nuevo)}?\n\nLo que registres después quedará a nombre de ${ROLES[nuevo]}.`)) return;
+  role = nuevo; Corte.lsSet("corte-role", role);
+  TAB = "reg"; Corte.lsSet("corte-tab", TAB);
+  render(); scrollToNow();
+});
+$("#bCorte").onclick = () => { closeMenu(); window.open(`Final.html?fecha=${FECHA}`, "_blank"); };
+
+/* ---------- menú ⋯, pestañas, botones − / + y atajos ---------- */
+function closeMenu() { $("#menu").classList.add("hidden"); $("#bMenu").setAttribute("aria-expanded", "false"); }
+function toggleMenu() {
+  const abrir = $("#menu").classList.contains("hidden");
+  $("#menu").classList.toggle("hidden", !abrir);
+  $("#bMenu").setAttribute("aria-expanded", String(abrir));
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#bMenu")) return toggleMenu();
+  if (!e.target.closest("#menu")) closeMenu();
+  const tb = e.target.closest("#tabbar [data-tab]");
+  if (tb) return setTab(tb.dataset.tab);
+  // − / + : suma o resta 1 y guarda igual que si se hubiera escrito
+  const st = e.target.closest("[data-step]");
+  if (st) {
+    const i = $("#" + st.dataset.for);
+    i.value = Math.max(0, num(i.value) + Number(st.dataset.step));
+    i.dispatchEvent(new Event("change", { bubbles: true }));
+    return;
+  }
+  if (e.target.closest("[data-inicio-edit]")) { inicioEdit = true; render(); $("#regSemovi").focus(); return; }
+  if (e.target.closest("#bInicioOk")) {
+    Corte.lsSet(`corte-inicio-${FECHA}`, true); inicioEdit = false;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    render(); return;
+  }
+  if (e.target.closest("[data-reanudar]")) { $("#bPausaSis").click(); return; }
+  if (e.target.closest("#bMasAlertas")) { alertasTodas = !alertasTodas; render(); return; }
+});
 function scrollToNow() {
   const th = $("#grid th.now"); const w = $("#gWrap");
   if (th && w) w.scrollLeft = Math.max(0, th.offsetLeft - 40);
 }
 function tickKey() {
   const n = now(), ch = n.getHours(), min = ch * 60 + n.getMinutes();
-  const repKey = role ? REPORTES.map(r => {
+  const repKey = REPORTES.map(r => {
     const est = estadoReporte(r);
     return est === "activo" ? `${r.k}:activo:${r.h * 60 - min}` : `${r.k}:${est}`;
-  }).join("|") : "";
-  return VIEW === "proy" ? `proy:${min}:${repKey}` : `${ch}:${repKey}`;
+  }).join("|");
+  return (TAB === "turnos" || TAB === "dia") ? `${TAB}:${min}:${repKey}` : `${TAB}:${ch}:${repKey}`;
 }
 let lastMin = -1;
 function tick() {
@@ -1738,12 +2003,12 @@ function tick() {
     render();
   } else if (min !== lastMin) {
     lastMin = min;
-    if (role && VIEW !== "proy" && $("#sheetBg").classList.contains("hidden")) renderTurnosEstado(marks(DAY));
   }
 }
 
 (async () => {
   $("#fechaTxt").textContent = new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if (matchMedia("(min-width: 900px)").matches) $("#chartCard").open = true;   // en computadora la gráfica va abierta
   syncAvisoTop();
   store = await Corte.store();
   if (store.demo) $("#demo").classList.remove("hidden");
@@ -1764,6 +2029,7 @@ function tick() {
   await store.init(u => {
     $("#login").classList.toggle("hidden", !!u);
     $("#app").classList.toggle("hidden", !u);
+    $("#tabbar").classList.toggle("hidden", !u);
     $("#bSalir").classList.toggle("hidden", !u || store.demo);
     syncAvisoTop();
     if (u && !started) {
