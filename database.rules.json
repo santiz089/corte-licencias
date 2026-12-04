@@ -1,8 +1,8 @@
 {
   "rules": {
     "modulos": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === 'qWMRxuHGXDfRnNgQyTNRtKqm19u2'",
+      ".write": "auth != null && auth.uid === 'qWMRxuHGXDfRnNgQyTNRtKqm19u2'"
     }
   }
 }

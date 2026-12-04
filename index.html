@@ -70,7 +70,7 @@
   .cell.done{border-style:solid;cursor:pointer}
   .cell.done.verde{border-color:rgba(23,232,164,.6);background:rgba(23,232,164,.14)}
   .cell.done.morada{border-color:rgba(172,130,255,.65);background:rgba(172,130,255,.16)}
-  .cell.done.past{cursor:default;opacity:.85}
+  .cell.done.past{cursor:pointer;opacity:.85}
   .cell .p{font-weight:800;font-size:13px}
   .cell .c-saf{color:var(--yellow)} .cell .c-sem{color:var(--verde)}
   .cell .t{font-weight:700;font-size:12.5px}
@@ -199,6 +199,40 @@
   .badge-op.op1{border-color:rgba(255,194,46,.55);color:var(--yellow);background:rgba(255,194,46,.08)}
   .badge-op.op0{border-color:rgba(255,61,112,.55);color:var(--warm);background:rgba(255,61,112,.08)}
 
+  /* ----- Ventanilla activa ----- */
+  .chip.sel.V1{background:var(--neon);border-color:var(--neon);color:#081018}
+  .chip.sel.V2{background:#ff9f43;border-color:#ff9f43;color:#1f1000}
+  .who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);font-family:var(--font-d);font-weight:800;font-size:18px}
+  .who small{font-family:var(--font-b);font-weight:500;font-size:12.5px;color:var(--muted)}
+  .who.V1{border-color:var(--neon);background:rgba(43,228,242,.1);color:var(--neon)}
+  .who.V2{border-color:#ff9f43;background:rgba(255,159,67,.1);color:#ff9f43}
+  .sheet h3 .who-tag{font-family:var(--font-b);font-size:12.5px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid}
+  .who-tag.V1{color:var(--neon);border-color:var(--neon)} .who-tag.V2{color:#ff9f43;border-color:#ff9f43}
+
+  /* ----- Persona + cita en un toque ----- */
+  .opts.pc{grid-template-columns:repeat(3,1fr)}
+  .op.pc b{font-size:15px;line-height:1.2}
+  .op.pc.semovi{border-color:rgba(23,232,164,.55)} .op.pc.semovi span{color:var(--verde)}
+  .op.pc.saf{border-color:rgba(255,194,46,.6)} .op.pc.saf span{color:var(--yellow)}
+  .op.pc.sin{border-color:rgba(43,228,242,.45)} .op.pc.sin span{color:var(--neon)}
+  .op.pc.sel span{color:#333}
+  .hint .b{display:block;margin-top:8px}
+
+  /* ----- Aviso flotante con Deshacer ----- */
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;overflow:hidden;background:#1d2333;border:1px solid rgba(23,232,164,.6);border-radius:14px;padding:10px 12px 12px 16px;box-shadow:0 12px 40px rgba(0,0,0,.55);font-size:14px;font-weight:600;width:max-content;max-width:calc(100vw - 24px)}
+  .toast.warn{border-color:var(--warm)}
+  .toast .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--verde);animation:toastbar linear forwards}
+  .toast.warn .bar{background:var(--warm)}
+  @keyframes toastbar{from{width:100%}to{width:0}}
+
+  /* ----- Simulación y veredicto ----- */
+  .banner.sim{background:rgba(255,61,112,.12);border-color:var(--warm);color:#ffd0db;font-weight:700}
+  .veredicto{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);font-family:var(--font-d);font-size:19px;font-weight:800}
+  .veredicto small{font-family:var(--font-b);font-size:13px;font-weight:500;color:var(--muted)}
+  .veredicto.ok{border-color:var(--verde);background:rgba(23,232,164,.1);color:var(--verde)}
+  .veredicto.warn{border-color:var(--yellow);background:rgba(255,194,46,.1);color:var(--yellow)}
+  .veredicto.bad{border-color:var(--warm);background:rgba(255,61,112,.1);color:var(--warm)}
+
   /* ----- Ajustes para celular ----- */
   @media(max-width:760px){
     header{position:static;padding:10px 12px;gap:8px}
@@ -225,8 +259,8 @@
 <header>
   <div class="brand">Captura · Licencias<small id="fechaTxt"></small></div>
   <div class="hr">
-    <button class="chip" data-role="V1">Luis</button>
-    <button class="chip" data-role="V2">Itzel</button>
+    <button class="chip V1" data-role="V1">Luis</button>
+    <button class="chip V2" data-role="V2">Itzel</button>
     <button class="chip proy" id="bProy">📈 Proyección</button>
     <button class="btn-corte" id="bCorte">Mostrar Corte Final</button>
     <span class="conn"><span class="dot" id="dot"></span><span id="connTxt">conectando…</span></span>
@@ -245,11 +279,13 @@
 
 <main id="app" class="hidden">
   <div class="banner hidden" id="demo">Modo demostración: los datos se guardan solo en este navegador. Pega tu configuración de Firebase en <b>config.js</b> para usarlo entre los dos.</div>
+  <div class="banner sim hidden" id="simBanner"></div>
   <div class="aviso hidden" id="aviso"></div>
   <div class="card" id="pick"><h2>¿Dónde estás hoy?</h2><div class="msg">Elige arriba tu lugar: Luis (Ventanilla 1) o Itzel (Ventanilla 2). El equipo lo recuerda.</div></div>
 
   <!-- ================= VENTANILLA ================= -->
   <section id="vVent" class="hidden" style="display:grid;gap:14px">
+    <div class="who" id="who"></div>
     <div class="stats">
       <div class="stat"><div class="l">Mis licencias hoy</div><div class="v" id="sMias">0</div></div>
       <div class="stat"><div class="l">Mis licencias esta hora</div><div class="v" id="sHora">0</div></div>
@@ -305,6 +341,7 @@
 
   <!-- ================= PROYECCIÓN (todos) ================= -->
   <section id="vProy" class="hidden" style="display:grid;gap:14px">
+    <div class="veredicto" id="pVeredicto"></div>
     <div class="card">
       <h2><span>Proyección del día</span>
         <span class="frow" style="margin:0"><label style="width:auto">Meta del día</label><input class="in" id="pMeta" inputmode="numeric" style="width:80px;text-align:center">
@@ -402,7 +439,7 @@
   <section class="card hidden" id="vRep">
     <h2>Reportes a superiores <small>Aviso 10 minutos antes (9:00, 12:00, 15:00 y 18:00) · cifras acumuladas del día</small></h2>
     <div class="rep" id="repBox"></div>
-    <div class="msg">9:00 am usa Citas SEMOVI y SAF capturadas arriba · 12:00, 3:00 y 6:00 pm: Nueva Permanente = NP + Rep. NP · Digitales a físicas = Digital NP (DNP) · Otras = todas las micas verdes (incluye Digital 3 años).</div>
+    <div class="msg">9:00 am usa Citas SEMOVI y SAF capturadas arriba · 12:00, 3:00 y 6:00 pm: Nueva Permanente = NP + Rep. NP + Digital NP · Digitales a físicas = solo Digital NP (DNP), que <b>ya va incluido</b> en Nueva Permanente (es un desglose, no se suma aparte) · Otras = todas las micas verdes (incluye Digital 3 años). Total del día = Nueva Permanente + Otras.</div>
   </section>
 
   <!-- ================= RESUMEN (todos, bajo demanda) ================= -->
@@ -420,6 +457,7 @@
   <div class="sheet" id="sheet"></div>
 </div>
 <div class="ptip" id="pTip"></div>
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="sync.js"></script>
@@ -453,10 +491,30 @@ const hhmm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.
 const forced = new URLSearchParams(location.search).get("prueba_hora");
 const now = () => { const d = new Date(); if (forced) { const [h, m] = forced.split(":").map(Number); d.setHours(h, m || 0, 0, 0); } return d; };
 const curHour = () => now().getHours();
+// Con ?prueba_hora= y Firebase real, la página queda en solo lectura (ver inicio, abajo)
+const SIM = !!forced;
+let READONLY = false;
 
 const FECHA = Corte.dateKey();
 let store, DAY = {}, role = Corte.lsGet("corte-role", null), cColor = null;
 if (role !== "V1" && role !== "V2") role = null;
+const whoTxt = (r = role) => r ? `Ventanilla ${r === "V1" ? 1 : 2} · ${ROLES[r]}` : "";
+
+/* ---------- aviso flotante (toast) con Deshacer opcional ---------- */
+let toastT = null;
+function toast(texto, { undo = null, warn = false, ms } = {}) {
+  const el = $("#toast");
+  const dur = ms || (undo ? 10000 : 4000);
+  clearTimeout(toastT);
+  el.innerHTML = "";
+  const sp = document.createElement("span"); sp.textContent = texto; el.appendChild(sp);
+  if (undo) { const b = document.createElement("button"); b.className = "mini ok"; b.dataset.undo = ""; b.textContent = "Deshacer"; el.appendChild(b); }
+  const bar = document.createElement("i"); bar.className = "bar"; bar.style.animationDuration = dur + "ms"; el.appendChild(bar);
+  el._undo = undo;
+  el.className = "toast" + (warn ? " warn" : "");
+  toastT = setTimeout(hideToast, dur);
+}
+function hideToast() { const el = $("#toast"); el.className = "toast hidden"; el._undo = null; clearTimeout(toastT); }
 
 function syncAvisoTop() {
   const h = $("header");
@@ -583,7 +641,7 @@ function proyData(all) {
   const hRestCierre = horasEfectivas(mEff, CIERRE, comidas);
   const hRestLic = horasEfectivas(Math.min(mEff, FIN_LICENCIAS), FIN_LICENCIAS, comidas);
 
-  const confiable = hTransEff >= 1.5 && total >= 8;
+  const confiable = hTransEff >= 2 && total >= 8;
   const ritmo = (confiable && hTransEff > 0) ? total / hTransEff : RITMO_BASE;
   const proyeccion = Math.round(total + ritmo * hRestCierre);
   const necesario = hRestCierre > 0 ? Math.max(0, meta - total) / hRestCierre : null;
@@ -728,8 +786,8 @@ function chartSVG(d, theme = "dark", W = 900, H = 380) {
   for (const r of REPORTES) {
     if (r.k === "9") continue;
     const e = ((DAY.rep || {})[r.k] || {}).enviado; if (!e || !e.cifras) continue;
-    const v = (e.cifras.np || 0) + (e.cifras.dig || 0) + (e.cifras.otras || 0), cx = X(r.h * 60), cy = Y(v);
-    s += `<path d="M${cx} ${cy - 8} L${cx + 8} ${cy} L${cx} ${cy + 8} L${cx - 8} ${cy} Z" fill="none" stroke="${C.rep}" stroke-width="1.6" data-tip="Corte ${r.label} enviado · ${v} (NP ${e.cifras.np}, dig ${e.cifras.dig}, otras ${e.cifras.otras}) · fila ${e.cifras.fila ?? "—"}"/>`;
+    const v = (e.cifras.np || 0) + (e.cifras.otras || 0), cx = X(r.h * 60), cy = Y(v);   // dig ya está dentro de np
+    s += `<path d="M${cx} ${cy - 8} L${cx + 8} ${cy} L${cx} ${cy + 8} L${cx - 8} ${cy} Z" fill="none" stroke="${C.rep}" stroke-width="1.6" data-tip="Corte ${r.label} enviado · ${v} (NP ${e.cifras.np} · de ellas dig ${e.cifras.dig} · otras ${e.cifras.otras}) · fila ${e.cifras.fila ?? "—"}"/>`;
   }
   // puntos (encima de todo) con etiqueta en los cortes de 12, 15 y 18 y en "ahora"
   const ah = pts.find(p => p.ahora);
@@ -860,6 +918,28 @@ function renderFranjas(all, d) {
     + (rowsHtml.length ? rowsHtml.join("") : `<tr><td colspan="5">Jornada concluida (20:30).</td></tr>`);
 }
 
+/* ---------- veredicto rápido: ¿podemos dar más turnos? ---------- */
+function renderVeredicto(d, filaCritica) {
+  const el = $("#pVeredicto");
+  const prelim = !d.confiable && !d.terminado ? " · preliminar (ritmo base hasta calibrar)" : "";
+  const base = d.turnosPlan != null ? Math.max(d.turnosPlan, d.tActual) : d.tActual;   // último turno ya entregado
+  const n = d.turnosNuevos;
+  let cls, txt, sub;
+  if (d.terminado || d.m >= FIN_LICENCIAS) {
+    cls = "bad"; txt = "¿Podemos dar más turnos? → No, horario de fichas cerrado"; sub = "Después de las 20:00 solo se atiende a quien ya tiene turno o cita.";
+  } else if (filaCritica) {
+    cls = "bad"; txt = "¿Podemos dar más turnos? → No, la fila ya cubre el resto del día"; sub = `${d.fila.v} personas en fila ≈ ${(d.fila.v / d.ritmo).toFixed(1)} h de trabajo.`;
+  } else if (n <= 0) {
+    cls = "bad"; txt = "¿Podemos dar más turnos? → No, capacidad cubierta"; sub = `Citas por llegar y turnos ya dados llenan lo que cabe hasta las 20:00${prelim}.`;
+  } else if (n <= 5) {
+    cls = "warn"; txt = `¿Podemos dar más turnos? → Con cuidado: solo ${n} más, hasta #${base + n}`; sub = `Conviene cerrar la entrega pronto${prelim}.`;
+  } else {
+    cls = "ok"; txt = `¿Podemos dar más turnos? → Sí, hasta #${base + n}`; sub = `${n} turnos sin cita nuevos (del #${base + 1} al #${base + n})${prelim}.`;
+  }
+  el.className = "veredicto " + cls;
+  el.innerHTML = `<span>${txt}</span><small>${sub}</small>`;
+}
+
 function renderProy(all, canc) {
   const d = proyData(all);
   const pm = $("#pMeta"); if (document.activeElement !== pm) pm.value = d.meta;
@@ -874,7 +954,7 @@ function renderProy(all, canc) {
   const pSaf = $("#pSafValidas");
   pSaf.placeholder = String(d.regF);
   if (document.activeElement !== pSaf) pSaf.value = d.safValidas != null ? d.safValidas : "";
-  $("#bSafRech").disabled = d.regF === 0 || d.safEfectivas === 0;
+  $("#bSafRech").disabled = d.regF === 0 || d.safEfectivas <= d.lF;
   $("#pSafHelp").textContent = `De las ${d.regF} citas SAF de lista, ¿cuántas estimas válidas? (Vacío = todas) · Atendidas: ${d.lF}/${d.safEfectivas}`;
 
   // Estado del sistema y caídas
@@ -901,7 +981,7 @@ function renderProy(all, canc) {
   $("#pRitmo").textContent = `${d.ritmo.toFixed(1)}/h`;
   $("#pRitmoS").textContent = d.confiable
     ? `≈ ${(120 / d.ritmo).toFixed(1)} min por licencia (2 ventanillas${d.comidas.activo ? " · desc. comidas" : ""})`
-    : `preliminar (${RITMO_BASE}/h) hasta ≥ 1.5 h eff. y ≥ 8 licencias`;
+    : `preliminar (${RITMO_BASE}/h) hasta ≥ 2 h eff. y ≥ 8 licencias`;
   $("#pProy").textContent = d.terminado ? d.total : `≈ ${d.proyeccion}`;
   const okMeta = (d.terminado ? d.total : d.proyeccion) >= d.meta;
   $("#pProyBox").className = "stat " + (okMeta ? "ok" : "bad");
@@ -947,7 +1027,9 @@ function renderProy(all, canc) {
     A.push(["bad", `Cronómetro de falla del sistema activo desde las ${hhmm(d.sis.pausaInicio)} (${Math.round(d.minPausaActiva)} min en esta pausa · ${Math.round(d.minCaida)} min perdidos hoy). Pulsa "Reanudar sistema" cuando vuelva.`]);
   }
   const horasFila = (d.fila && d.ritmo > 0) ? d.fila.v / d.ritmo : 0;
-  if (d.fila && d.fila.v > 0 && !d.terminado && (d.hRestLic <= 0 || horasFila >= d.hRestLic * 0.85)) {
+  const filaCritica = d.m >= 11 * 60 && d.fila && d.fila.v > 0 && !d.terminado && (d.hRestLic <= 0 || horasFila >= d.hRestLic * 0.85);
+  renderVeredicto(d, filaCritica);
+  if (filaCritica) {
     A.push(["bad", `Fila crítica: las ${d.fila.v} personas formadas equivalen a ≈ ${horasFila.toFixed(1)} h de trabajo y ya cubren el tiempo restante hasta las 20:00. No otorgar más turnos para no retrasar el cuadre de las 20:30.`]);
   }
   const evPlan = evalTurnosPlan(d);
@@ -955,7 +1037,8 @@ function renderProy(all, canc) {
   if (!d.antes && !d.terminado) {
     if (d.proyeccion >= d.meta) A.push(["ok", `Van en camino a la meta: al ritmo actual cerrarían con ≈ ${d.proyeccion} de ${d.meta}.`]);
     else A.push(["bad", `Al ritmo actual cierran con ≈ ${d.proyeccion} de ${d.meta}. Para llegar hacen falta ${d.necesario.toFixed(1)} licencias por hora (hoy van a ${d.ritmo.toFixed(1)}). Dar más turnos no sube el número: solo dejaría gente sin atender.`]);
-    if (d.prev && d.confiable && d.prev.n < d.ritmo * 0.8) A.push(["warn", `La última hora (${d.prev.h}:00 a ${d.prev.h + 1}:00) salieron ${d.prev.n} licencias, por debajo del promedio de ${d.ritmo.toFixed(1)}. Revisen si hubo falla del sistema, comida o documentos incompletos.`]);
+    const prevEsp = d.prev ? d.ritmo * horasEfectivas(d.prev.h * 60, (d.prev.h + 1) * 60, d.comidas) : 0;
+    if (d.prev && d.confiable && prevEsp > 0 && d.prev.n < prevEsp * 0.8) A.push(["warn", `La última hora (${d.prev.h}:00 a ${d.prev.h + 1}:00) salieron ${d.prev.n} licencias, por debajo de lo esperado para esa hora (≈ ${prevEsp.toFixed(1)}). Revisen si hubo falla del sistema o documentos incompletos.`]);
   }
   if (!d.regS && !d.regF) A.push(["warn", "Faltan por capturar las citas registradas de SEMOVI y Finanzas: el cálculo de turnos supone que ya no faltan citas y podría dar turnos de más."]);
   if (!d.fila && !d.antes && !d.terminado) A.push(["warn", "Falta capturar las personas en fila para vigilar saturación y los reportes."]);
@@ -965,6 +1048,8 @@ function renderProy(all, canc) {
   if (all.length >= 20 && nCanc / (all.length + nCanc) > 0.03) A.push(["warn", `Van ${nCanc} micas canceladas (${Math.round(nCanc / (all.length + nCanc) * 100)} %). Vale la pena revisar la impresora o el chip.`]);
   for (const r of REPORTES) if (estadoReporte(r) === "vencido") A.push(["warn", `El reporte de las ${r.label} no se marcó como enviado.`]);
   if (!A.length) A.push(["ok", "Todo en orden por ahora."]);
+  const GRAV = { bad: 0, warn: 1, ok: 2, "": 3 };
+  A.sort((a, b) => (GRAV[a[0]] ?? 3) - (GRAV[b[0]] ?? 3));   // rojas primero (orden estable)
   $("#pAlerts").innerHTML = A.map(([c, t]) => `<div class="al ${c}"><span>${c === "bad" ? "⛔" : c === "warn" ? "⚠️" : c === "ok" ? "✅" : "ℹ️"}</span><span>${t}</span></div>`).join("");
 
   // resumen
@@ -976,7 +1061,7 @@ function renderProy(all, canc) {
   const pct = (a, b) => b ? ` (${Math.round(a / b * 100)} %)` : "";
   const ln = (a, b) => `<div class="ln"><span>${a}</span><b>${b}</b></div>`;
   $("#pRes").innerHTML = `
-    <div class="rg"><h4>Licencias (como en el reporte)</h4>${ln("Nueva Permanente (NP + Rep NP)", c.np)}${ln("Digitales a físicas (DNP)", c.dig)}${ln("Otras (verdes)", c.otras)}${ln("Total", all.length)}</div>
+    <div class="rg"><h4>Licencias (como en el reporte)</h4>${ln("Nueva Permanente (NP + Rep NP + DNP)", c.np)}${ln("&nbsp;&nbsp;↳ de ellas, Digitales a físicas (DNP)", c.dig)}${ln("Otras (verdes)", c.otras)}${ln("Total (NP + Otras)", all.length)}</div>
     <div class="rg"><h4>Personas</h4>${ln("Hombres", H + pct(H, all.length))}${ln("Mujeres", M + pct(M, all.length))}${ln("Con cita", (all.length - S) + pct(all.length - S, all.length))}${ln("Sin cita", S + pct(S, all.length))}</div>
     <div class="rg"><h4>Ventanillas</h4>${ln("Ventanilla 1", v1 + pct(v1, all.length))}${ln("Ventanilla 2", v2 + pct(v2, all.length))}${ln("Minutos por licencia (aprox.)", d.confiable ? (120 / d.ritmo).toFixed(1) : "—")}</div>
     <div class="rg"><h4>Citas</h4>${ln("SEMOVI atendidas / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("SAF válidas / lista", `${d.lF} / ${d.safEfectivas}${d.safValidas != null ? ` (de ${d.regF})` : ""}`)}${ln("Válidas por llegar", d.porLlegar)}</div>
@@ -1012,8 +1097,9 @@ $("#pSafValidas").onchange = e => store.set(FECHA, "proy/safValidas", e.target.v
 $("#bSafRech").onclick = () => {
   const o = DAY.ofi || {}, P = DAY.proy || {};
   const regF = num(o.regSaf);
+  const lF = Object.values(o.llegadas || {}).filter(x => x.f === "saf").length;
   const actual = P.safValidas != null ? Math.min(regF, num(P.safValidas)) : regF;
-  if (actual <= 0) return;
+  if (actual <= lF) return;
   store.set(FECHA, "proy/safValidas", actual - 1);
 };
 $("#pSisSeg").addEventListener("click", e => {
@@ -1090,7 +1176,7 @@ $("#bPng").onclick = async () => {
 
 /* ---------- render ---------- */
 let nextCap = null, lastTickKey = "";
-function renderSeg() { $$(".seg button").forEach(b => b.classList.toggle("sel", b.dataset.color === cColor)); }
+function renderSeg() { $$(".seg button[data-color]").forEach(b => b.classList.toggle("sel", b.dataset.color === cColor)); }
 function render() {
   lastTickKey = tickKey();
   const proy = VIEW === "proy";
@@ -1131,6 +1217,9 @@ function renderVent(all, canc) {
   $("#sTotal").textContent = all.length;
   $("#sCanc").textContent = canc.length;
   $("#gTitle").textContent = `Licencias de ${ROLES[role]}`;
+  const who = $("#who");
+  who.className = `who ${role}`;
+  who.innerHTML = `<span>${whoTxt()}</span><small>Lo que registres aquí queda a nombre de ${ROLES[role]}.</small>`;
 
   const g = ((DAY.v || {})[role]) || {};
   let nextSlot = null;
@@ -1144,7 +1233,7 @@ function renderVent(all, canc) {
         const past = h < ch;
         const citaTag = m.cita === "saf" ? ` · <span class="c-saf">SAF</span>` : m.cita === "semovi" ? ` · <span class="c-sem">SEM</span>` : "";
         html += `<td><div class="cell done ${t.mica || ""} ${past ? "past" : ""}" data-h="${h}" data-s="${s}">
-          ${past ? '<span class="lk">🔒</span>' : ""}<span class="p">${m.p}${citaTag}</span><span class="t">${m.tr}</span><span class="ts">${hhmm(m.t)}</span></div></td>`;
+          ${past ? '<span class="lk" title="Hora cerrada · toca para corregir">🔒</span>' : ""}<span class="p">${m.p}${citaTag}</span><span class="t">${m.tr}</span><span class="ts">${hhmm(m.t)}</span></div></td>`;
       } else if (h === ch) {
         const nx = nextSlot == null;
         if (nx) nextSlot = s;
@@ -1218,8 +1307,8 @@ const AVISO_MIN = 10; // minutos antes
 function cifras(all) {
   const c = tr => all.filter(x => tr.includes(x.tr)).length;
   return {
-    np: c(["NP", "RepNP"]),
-    dig: c(["DNP"]),
+    np: c(["NP", "RepNP", "DNP"]),   // DNP también es Nueva Permanente
+    dig: c(["DNP"]),                 // desglose informativo: ya viene dentro de np
     otras: c(["NA", "RA", "RepA", "D3", "P", "RepP", "RepPerm"])
   };
 }
@@ -1247,8 +1336,19 @@ function estadoReporte(r) {
   return m < t - AVISO_MIN ? "pronto" : "vencido";
 }
 let sonado = Corte.lsGet(`corte-sonado-${FECHA}`, {});
+// Una sola instancia de audio; se "desbloquea" con el primer toque para que el aviso sí suene
+let audioCtx = null;
+function getAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch { audioCtx = null; }
+  return audioCtx;
+}
+document.addEventListener("pointerdown", getAudio, { once: true });
 function beep() {
-  try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .3); o.start(a.currentTime + d); o.stop(a.currentTime + d + .3); }); } catch {}
+  const a = getAudio(); if (!a) return;
+  try { [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .3); o.start(a.currentTime + d); o.stop(a.currentTime + d + .3); }); } catch {}
 }
 function repVals(r, d, live) {
   if (d.enviado) return d.enviado.cifras;
@@ -1276,8 +1376,8 @@ function renderRep(all) {
          <div class="rl"><span>Total de personas en fila</span>${inp("fila", vals.fila, "?")}</div>`
       : `<div class="rl"><span>Número de personas en fila</span>${inp("fila", vals.fila, "?")}</div>
          <div class="rl"><span>Número de operadores en turno</span>${inp("oper", vals.oper)}</div>
-         <div class="rl"><span>Número de licencias emitidas Nueva Permanente</span><b>${vals.np}</b></div>
-         <div class="rl"><span>Número de Impresión de Digitales a Físicas</span><b>${vals.dig}</b></div>
+         <div class="rl"><span>Número de licencias emitidas Nueva Permanente <small class="msg" style="display:inline">(NP + Rep. NP + DNP)</small></span><b>${vals.np}</b></div>
+         <div class="rl"><span>Número de Impresión de Digitales a Físicas <small class="msg" style="display:inline">(DNP, ya incluido arriba)</small></span><b>${vals.dig}</b></div>
          <div class="rl"><span>Otras licencias emitidas</span><b>${vals.otras}</b></div>`;
     return `<div class="rbox ${est === "activo" ? "activo" : est === "enviado" ? "enviado" : ""}">
       <h3>Reporte ${r.label}<small class="msg" style="margin:0">${est === "enviado" ? `✔ Enviado ${hhmm(d.enviado.t)} por ${ROLES[d.enviado.por] || ""}` : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${r.h - 1}:${60 - AVISO_MIN}` : "Sin enviar"}</small></h3>
@@ -1356,22 +1456,43 @@ document.addEventListener("click", async e => {
 });
 
 /* ---------- panel para marcar ---------- */
-let pend = null; // {h, s, p, cita}
-function updateSheetCita() {
-  const box = $("#sCita");
-  if (!box || !pend || pend.remove) return;
-  const conCita = pend.p === "HC" || pend.p === "MC";
-  if (!conCita) pend.cita = null;
-  box.classList.toggle("dis", !conCita);
-  $("#sCitaSt").textContent = conCita ? "(elige Finanzas o SEMOVI)" : "(se habilita con HC o MC)";
-  $$("#sheet [data-cita]").forEach(b => {
-    b.disabled = !conCita;
-    b.classList.toggle("sel", conCita && b.dataset.cita === pend.cita);
-  });
+// Persona + tipo de cita en un solo toque. Se guarda con el mismo esquema de siempre:
+// p: "HC"|"HS"|"MC"|"MS" y cita: "semovi"|"saf" solo cuando tiene cita.
+const PC = [
+  ["HC", "semovi", "Hombre · SEMOVI"], ["HC", "saf", "Hombre · Finanzas"], ["HS", null, "Hombre · Sin cita"],
+  ["MC", "semovi", "Mujer · SEMOVI"],  ["MC", "saf", "Mujer · Finanzas"],  ["MS", null, "Mujer · Sin cita"]
+];
+const pcKey = (p, cita) => `${p}|${cita || ""}`;
+const citaCls = c => c === "semovi" ? "semovi" : c === "saf" ? "saf" : "sin";
+const descMark = m => m && m.p ? `${m.p}${m.cita ? ` · ${m.cita === "saf" ? "Finanzas" : "SEMOVI"}` : ""} · ${(TR[m.tr] || {}).n || m.tr}` : "—";
+const markAt = (r, h, s) => ((((DAY.v || {})[r] || {})[h]) || {})[s];
+function freeSlot(h) {
+  for (let s = 1; s <= CASILLAS; s++) { const m = markAt(role, h, s); if (!(m && m.p)) return s; }
+  return null;
 }
+
+let pend = null; // { modo: "nuevo"|"editar"|"aviso"|"quitar", h, s, p, cita, tr, antes }
+function sheetBody(titulo, sub) {
+  const sel = pend.p ? pcKey(pend.p, pend.cita) : null;
+  const last = pend.modo === "nuevo" ? Corte.lsGet(`corte-last-${role}`, null) : null;
+  return `<h3>${titulo}<span class="who-tag ${role}">${whoTxt()}</span></h3><div class="sub">${sub}</div>
+    <div class="lbl">Persona</div>
+    <div class="opts pc">${PC.map(([p, c, n]) => `<button class="op pc ${citaCls(c)} ${sel === pcKey(p, c) ? "sel" : ""}" data-pc="${pcKey(p, c)}"><b>${n}</b><span>${p}</span></button>`).join("")}</div>
+    <div class="turno-sheet hidden" id="sTurno"></div>
+    <div class="lbl">Trámite</div>
+    <div class="opts t5">${TRAMITES.map(t => `<button class="op ${t.mica} ${last === t.c ? "last" : ""} ${pend.modo === "editar" && pend.tr === t.c ? "sel" : ""}" data-tr="${t.c}"><b>${t.c}</b><span>${t.n} (${t.mica === "verde" ? "V" : "M"})</span></button>`).join("")}</div>
+    <div class="hint" id="sHint"></div>`;
+}
+function showSheet() { $("#sheetBg").classList.remove("hidden"); }
+function closeSheet() {
+  const abierto = !$("#sheetBg").classList.contains("hidden");
+  $("#sheetBg").classList.add("hidden"); pend = null;
+  if (abierto) render();   // pudo llegar información mientras estaba abierto
+}
+
 function updateSheetTurno() {
   const box = $("#sTurno");
-  if (!box || !pend || pend.remove) return;
+  if (!box || !pend || pend.modo !== "nuevo") return;
   if (pend.p === "HS" || pend.p === "MS") {
     const t = infoTurnos(marks(DAY));
     const ult = t.actual ? `Último en sistema: #${t.actual} (${t.meta})` : "Aún no hay turnos sin cita registrados";
@@ -1381,79 +1502,145 @@ function updateSheetTurno() {
     box.classList.add("hidden");
   }
 }
+
+// Casilla vacía de la hora actual
 function openSheet(h, s) {
-  pend = { h, s, p: null, cita: null };
-  const last = Corte.lsGet(`corte-last-${role}`, null);
-  $("#sheet").innerHTML = `
-    <h3>Casilla ${s} · ${h}:00</h3><div class="sub">Elige la persona (si tiene cita: Finanzas o SEMOVI) y después el trámite.</div>
-    <div class="lbl">Persona</div>
-    <div class="opts p4">${PERSONAS.map(([c, n]) => `<button class="op" data-p="${c}"><b>${c}</b><span>${n}</span></button>`).join("")}</div>
-    <div class="cita-box dis" id="sCita">
-      <div class="lbl">Tipo de cita <span id="sCitaSt" style="font-weight:500;text-transform:none;letter-spacing:0">(se habilita con HC o MC)</span></div>
-      <div class="opts c2">
-        <button class="op amarillo" data-cita="saf" disabled><b>Finanzas</b><span>Cita SAF</span></button>
-        <button class="op verde cita-op" data-cita="semovi" disabled><b>SEMOVI</b><span>Cita SEMOVI</span></button>
-      </div>
-    </div>
-    <div class="turno-sheet hidden" id="sTurno"></div>
-    <div class="lbl">Trámite</div>
-    <div class="opts t5">${TRAMITES.map(t => `<button class="op ${t.mica} ${last === t.c ? "last" : ""}" data-tr="${t.c}"><b>${t.c}</b><span>${t.n}</span></button>`).join("")}</div>
-    <div class="hint" id="sHint"></div>
-    <div class="row"><button class="b" data-close>Cancelar</button></div>`;
-  $("#sheetBg").classList.remove("hidden");
+  pend = { modo: "nuevo", h, s, p: null, cita: null, tr: null };
+  $("#sheet").innerHTML = sheetBody(`Casilla ${s} · ${h}:00`, "1) Toca la persona y su tipo de cita · 2) toca el trámite. Se guarda al instante.")
+    + `<div class="row"><button class="b" data-close>Cancelar</button></div>`;
+  showSheet();
 }
+// Marca de la hora actual: quitar (como antes)
 function confirmRemove(h, s, m) {
-  pend = { h, s, remove: true };
-  const citaTxt = m.cita ? ` · ${m.cita === "saf" ? "Finanzas (SAF)" : "SEMOVI"}` : "";
-  $("#sheet").innerHTML = `<h3>¿Quitar esta marca?</h3>
-    <div class="sub">Casilla ${s} · ${h}:00 — ${m.p}${citaTxt} · ${(TR[m.tr] || {}).n || m.tr} · marcada a las ${hhmm(m.t)}</div>
+  pend = { modo: "quitar", h, s };
+  $("#sheet").innerHTML = `<h3>¿Quitar esta marca?<span class="who-tag ${role}">${whoTxt()}</span></h3>
+    <div class="sub">Casilla ${s} · ${h}:00 — ${descMark(m)} · marcada a las ${hhmm(m.t)}</div>
     <div class="row"><button class="b" data-close>No, dejarla</button><button class="b danger" data-quitar>Sí, quitar</button></div>`;
-  $("#sheetBg").classList.remove("hidden");
+  showSheet();
 }
-function closeSheet() { $("#sheetBg").classList.add("hidden"); pend = null; }
+// Marca de una hora pasada: 1.ª confirmación
+function openPastWarn(h, s, m) {
+  pend = { modo: "aviso", h, s, antes: m };
+  $("#sheet").innerHTML = `<h3>⚠️ Corregir una hora pasada<span class="who-tag ${role}">${whoTxt()}</span></h3>
+    <div class="sub">Casilla ${s} · ${h}:00 — <b>${descMark(m)}</b> · marcada a las ${hhmm(m.t)}.<br><br>
+    Esta hora ya se cerró. Corregirla cambia el Corte Final y queda guardado en la auditoría a nombre de ${ROLES[role]}.</div>
+    <div class="row"><button class="b" data-close>No, dejarla</button><button class="b pri" data-corregir>Sí, corregir</button></div>`;
+  showSheet();
+}
+// 2.ª confirmación: editar con vista de antes → después
+function openEdit() {
+  const { h, s, antes } = pend;
+  pend = { modo: "editar", h, s, antes, p: antes.p, cita: antes.cita || null, tr: antes.tr };
+  $("#sheet").innerHTML = sheetBody(`Corregir casilla ${s} · ${h}:00`, `Cambia persona, cita o trámite y toca «Guardar corrección».`)
+    + `<div class="turno-sheet" id="sDiff"></div>
+       <div class="row"><button class="b danger" data-quitar-pasada style="margin-right:auto">Quitar marca</button><button class="b" data-close>Cancelar</button><button class="b pri" data-guardar-ed>Guardar corrección</button></div>`;
+  updateDiff();
+}
+const sinCambios = () => pend.p === pend.antes.p && (pend.cita || null) === (pend.antes.cita || null) && pend.tr === pend.antes.tr;
+function updateDiff() {
+  const d = $("#sDiff"); if (!d || !pend || pend.modo !== "editar") return;
+  d.innerHTML = sinCambios()
+    ? `Antes: <b>${descMark(pend.antes)}</b><small>Sin cambios todavía.</small>`
+    : `<b>${descMark(pend.antes)}</b> → <b>${descMark({ p: pend.p, cita: pend.cita, tr: pend.tr })}</b><small>Revisa y toca «Guardar corrección».</small>`;
+}
+
+async function guardarMarca(h, s, p, cita, tr) {
+  const ts = Date.now(), r = role;
+  Corte.lsSet(`corte-last-${r}`, tr);
+  const mark = { p, tr, t: ts };
+  if (cita) mark.cita = cita;
+  closeSheet();
+  // el aviso sale antes de esperar a Firebase (sin conexión la promesa tarda hasta que vuelve la red)
+  toast(`Registrado: casilla ${s} · ${h}:00 — ${descMark(mark)}`, { undo: { r, h, s, t: ts } });
+  await Promise.all([
+    store.set(FECHA, `v/${r}/${h}/${s}`, mark),
+    cita ? store.set(FECHA, `ofi/llegadas/${r}_${h}_${s}`, { f: cita, t: ts })
+         : store.remove(FECHA, `ofi/llegadas/${r}_${h}_${s}`)
+  ]);
+}
+
+async function guardarEdicion(quitar) {
+  const { h, s, antes } = pend, r = role;
+  const despues = quitar ? null : { p: pend.p, tr: pend.tr, t: antes.t };
+  if (despues && pend.cita) despues.cita = pend.cita;
+  closeSheet();
+  toast(quitar ? `Marca quitada: casilla ${s} · ${h}:00` : `Corregida: casilla ${s} · ${h}:00 — ${descMark(despues)}`);
+  const audit = { t: Date.now(), por: r, accion: quitar ? "quitar" : "editar", h, s, antes };
+  if (despues) audit.despues = despues;
+  await Promise.all([
+    store.set(FECHA, `v/${r}/${h}/${s}`, despues),
+    despues && despues.cita ? store.set(FECHA, `ofi/llegadas/${r}_${h}_${s}`, { f: despues.cita, t: antes.t })
+                            : store.remove(FECHA, `ofi/llegadas/${r}_${h}_${s}`),
+    store.push(FECHA, "auditoria", audit)
+  ]);
+}
 
 $("#sheetBg").addEventListener("click", async e => {
   if (e.target === $("#sheetBg") || e.target.closest("[data-close]")) return closeSheet();
-  const pb = e.target.closest("[data-p]");
+  if (!pend) return;
+  const hint = t => { const el = $("#sHint"); if (el) el.textContent = t; };
+
+  if (e.target.closest("[data-corregir]")) { if (pend.modo === "aviso") openEdit(); return; }
+
+  const pb = e.target.closest("[data-pc]");
   if (pb) {
-    pend.p = pb.dataset.p;
-    $$("#sheet [data-p]").forEach(b => b.classList.toggle("sel", b === pb));
-    $("#sHint").textContent = "";
-    updateSheetCita();
-    updateSheetTurno();
+    const [p, c] = pb.dataset.pc.split("|");
+    pend.p = p; pend.cita = c || null;
+    $$("#sheet [data-pc]").forEach(b => b.classList.toggle("sel", b === pb));
+    hint("");
+    if (pend.modo === "nuevo") updateSheetTurno(); else updateDiff();
     return;
   }
-  const cb = e.target.closest("[data-cita]");
-  if (cb) {
-    if (cb.disabled) return;
-    pend.cita = cb.dataset.cita;
-    updateSheetCita();
-    $("#sHint").textContent = "";
-    return;
-  }
+
   const tb = e.target.closest("[data-tr]");
   if (tb) {
-    if (!pend.p) { $("#sHint").textContent = "Primero elige HC, HS, MC o MS."; return; }
-    const conCita = pend.p === "HC" || pend.p === "MC";
-    if (conCita && !pend.cita) { $("#sHint").textContent = "Elige si la cita es de Finanzas (amarillo) o SEMOVI (verde)."; return; }
-    if (pend.h !== curHour()) { $("#sHint").textContent = "La hora ya cambió; la casilla quedó bloqueada."; return; }
+    if (!pend.p) return hint("Primero toca la persona (Hombre o Mujer · SEMOVI, Finanzas o Sin cita).");
+    if (pend.modo === "editar") {
+      pend.tr = tb.dataset.tr;
+      $$("#sheet [data-tr]").forEach(b => b.classList.toggle("sel", b === tb));
+      hint(""); updateDiff();
+      return;
+    }
+    if (pend.modo !== "nuevo") return;
+    pend.tr = tb.dataset.tr;
+    if (pend.h !== curHour()) {
+      // La hora cambió con el panel abierto: ofrecer la primera casilla libre de la hora actual
+      $$("#sheet [data-tr]").forEach(b => b.classList.toggle("sel", b === tb));
+      const ch = curHour(), fs = HORAS.includes(ch) ? freeSlot(ch) : null;
+      $("#sHint").innerHTML = fs
+        ? `La hora cambió a las ${ch}:00 y la casilla ${pend.s} · ${pend.h}:00 ya se cerró.<button class="b pri" data-mover>Guardar en ${ch}:00 · casilla #${fs}</button>`
+        : `La hora cambió y no hay casilla libre en las ${ch}:00 (fuera de horario o hora completa).`;
+      return;
+    }
     tb.classList.add("flash");
-    const { h, s, p, cita } = pend;
-    const ts = Date.now();
-    Corte.lsSet(`corte-last-${role}`, tb.dataset.tr);
-    closeSheet();
-    const mark = { p, tr: tb.dataset.tr, t: ts };
-    if (cita) mark.cita = cita;
-    await Promise.all([
-      store.set(FECHA, `v/${role}/${h}/${s}`, mark),
-      cita ? store.set(FECHA, `ofi/llegadas/${role}_${h}_${s}`, { f: cita, t: ts })
-           : store.remove(FECHA, `ofi/llegadas/${role}_${h}_${s}`)
-    ]);
-    return;
+    return guardarMarca(pend.h, pend.s, pend.p, pend.cita, pend.tr);
   }
+
+  if (e.target.closest("[data-mover]")) {
+    if (pend.modo !== "nuevo" || !pend.p || !pend.tr) return;
+    const ch = curHour(), fs = HORAS.includes(ch) ? freeSlot(ch) : null;
+    if (!fs) return hint(`No hay casilla libre en las ${ch}:00.`);
+    return guardarMarca(ch, fs, pend.p, pend.cita, pend.tr);
+  }
+
+  if (e.target.closest("[data-guardar-ed]")) {
+    if (pend.modo !== "editar") return;
+    if (!pend.p || !pend.tr) return hint("Elige persona y trámite.");
+    if (sinCambios()) return hint("No hay cambios que guardar.");
+    return guardarEdicion(false);
+  }
+
+  const qp = e.target.closest("[data-quitar-pasada]");
+  if (qp) {
+    if (pend.modo !== "editar") return;
+    if (qp.dataset.c !== "1") { qp.dataset.c = "1"; qp.textContent = "¿Quitar? Toca otra vez"; return; }
+    return guardarEdicion(true);
+  }
+
   if (e.target.closest("[data-quitar]")) {
+    if (pend.modo !== "quitar") return;
     const { h, s } = pend; closeSheet();
-    if (h !== curHour()) return; // ya pasó la hora
+    if (h !== curHour()) return; // ya pasó la hora: se corrige desde la casilla con doble confirmación
     await Promise.all([
       store.remove(FECHA, `v/${role}/${h}/${s}`),
       store.remove(FECHA, `ofi/llegadas/${role}_${h}_${s}`)
@@ -1461,27 +1648,48 @@ $("#sheetBg").addEventListener("click", async e => {
   }
 });
 
-$("#grid").addEventListener("click", e => {
-  const c = e.target.closest(".cell"); if (!c || !c.dataset.h) return;
-  const h = +c.dataset.h, s = +c.dataset.s;
-  if (h !== curHour()) return; // horas pasadas bloqueadas, futuras sin abrir
-  const m = (((DAY.v || {})[role] || {})[h] || {})[s];
-  if (m && m.p) confirmRemove(h, s, m); else openSheet(h, s);
+// Cerrar el panel con Escape
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#sheetBg").classList.contains("hidden")) closeSheet();
 });
 
+// Deshacer (10 s) desde el aviso flotante
+$("#toast").addEventListener("click", async e => {
+  if (!e.target.closest("[data-undo]")) return;
+  const u = $("#toast")._undo; hideToast();
+  if (!u) return;
+  const cur = markAt(u.r, u.h, u.s);
+  if (cur && cur.t !== u.t) return toast("No se deshizo: esa casilla ya tiene otra marca.", { warn: true });
+  toast(`Deshecho: casilla ${u.s} · ${u.h}:00 quedó libre.`);
+  await Promise.all([
+    store.remove(FECHA, `v/${u.r}/${u.h}/${u.s}`),
+    store.remove(FECHA, `ofi/llegadas/${u.r}_${u.h}_${u.s}`)
+  ]);
+});
+
+$("#grid").addEventListener("click", e => {
+  const c = e.target.closest(".cell"); if (!c || !c.dataset.h) return;
+  const h = +c.dataset.h, s = +c.dataset.s, ch = curHour();
+  const m = markAt(role, h, s);
+  if (h === ch) { if (m && m.p) confirmRemove(h, s, m); else openSheet(h, s); return; }
+  // horas pasadas: solo marcas existentes, con doble confirmación · horas futuras: nada
+  if (h < ch && m && m.p) openPastWarn(h, s, m);
+});
 
 $("#bNextLic").onclick = () => { if (nextCap) openSheet(nextCap.h, nextCap.s); };
 $("#vRes").addEventListener("toggle", () => { if ($("#vRes").open && role) renderRes(marks(DAY), Object.entries(DAY.canc || {})); });
 
 /* ---------- micas canceladas ---------- */
-$$(".seg button").forEach(b => b.onclick = () => { cColor = b.dataset.color; renderSeg(); });
+$$(".seg button[data-color]").forEach(b => b.onclick = () => { cColor = b.dataset.color; renderSeg(); });
 $("#bCanc").onclick = async () => {
-  const folio = num($("#cFolio").value);
+  const folio = String($("#cFolio").value).replace(/\D/g, "");   // texto solo-dígitos: conserva ceros a la izquierda
   if (!cColor) return msg("#cMsg", "Elige si la mica es verde o morada.", "bad");
-  if (!folio) return msg("#cMsg", "Escribe el folio de la mica cancelada.", "bad");
+  if (!/[1-9]/.test(folio)) return msg("#cMsg", "Escribe el folio de la mica cancelada.", "bad");
+  // duplicados por valor normalizado (sin ceros iniciales): "000123" y "123" son el mismo folio
+  const norm = f => String(f ?? "").replace(/\D/g, "").replace(/^0+/, "");
   const canc = Object.values(DAY.canc || {});
-  if (canc.some(c => c.color === cColor && num(c.folio) === folio)) return msg("#cMsg", `El folio ${folio} ya está registrado.`, "bad");
-  await store.push(FECHA, "canc", { color: cColor, folio: String(folio), por: role, t: Date.now() });
+  if (canc.some(c => c.color === cColor && norm(c.folio) === norm(folio))) return msg("#cMsg", `El folio ${folio} ya está registrado.`, "bad");
+  await store.push(FECHA, "canc", { color: cColor, folio, por: role, t: Date.now() });
   $("#cFolio").value = "";
   msg("#cMsg", `Cancelada registrada: ${cColor} ${folio}.`, "ok");
 };
@@ -1501,7 +1709,10 @@ $("#regFila").onchange = e => saveFila(e.target.value);
 
 /* ---------- general ---------- */
 function msg(sel, t, cls = "") { const m = $(sel); m.textContent = t; m.className = "msg " + cls; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ""; m.className = "msg"; }, 6000); }
-$$(".chip[data-role]").forEach(c => c.onclick = () => { role = c.dataset.role; Corte.lsSet("corte-role", role); VIEW = "captura"; Corte.lsSet("corte-view", VIEW); render(); scrollToNow(); });
+$$(".chip[data-role]").forEach(c => c.onclick = () => {
+  const nuevo = c.dataset.role;
+  if (role && role !== nuevo && !confirm(`Ahora estás como ${whoTxt(role)}.\n¿Cambiar a ${whoTxt(nuevo)}?\n\nLo que registres después quedará a nombre de ${ROLES[nuevo]}.`)) return;
+  role = nuevo; Corte.lsSet("corte-role", role); VIEW = "captura"; Corte.lsSet("corte-view", VIEW); render(); scrollToNow(); });
 $("#bCorte").onclick = () => window.open(`Final.html?fecha=${FECHA}`, "_blank");
 function scrollToNow() {
   const th = $("#grid th.now"); const w = $("#gWrap");
@@ -1536,6 +1747,15 @@ function tick() {
   syncAvisoTop();
   store = await Corte.store();
   if (store.demo) $("#demo").classList.remove("hidden");
+  // ?prueba_hora= con Firebase real: solo lectura (no se escribe nada en la base de datos)
+  if (SIM && !store.demo) {
+    READONLY = true;
+    const bloqueado = async () => { toast(`Modo simulación (hora ${forced}): no se guardó nada.`, { warn: true }); return null; };
+    store = { ...store, set: bloqueado, push: bloqueado, remove: bloqueado };
+    const sb = $("#simBanner");
+    sb.textContent = `Modo simulación (solo lectura): la hora está forzada a las ${forced} con ?prueba_hora=. Nada se guarda en Firebase. Quita ?prueba_hora= de la dirección para capturar.`;
+    sb.classList.remove("hidden");
+  }
   store.onConn(on => { $("#dot").className = "dot " + (on ? "on" : "off"); $("#connTxt").textContent = on ? (store.demo ? "demo" : "en línea") : "sin conexión (se sube al volver)"; });
   let started = false;
   $("#bLogin").onclick = async () => { $("#loginErr").textContent = ""; try { await store.login($("#email").value.trim(), $("#pass").value); } catch { $("#loginErr").textContent = "No se pudo entrar: revisa correo y contraseña."; } };

@@ -601,6 +601,13 @@ h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; col
 .sync-login button { background: var(--accent-neon); color: #081018; border: 0; border-radius: 8px; padding: 10px; font-weight: 800; cursor: pointer; }
 .sync-login .err { color: var(--accent-warm); font-size: 0.8rem; min-height: 1em; }
 
+/* Badges de cuadre: estado neutro sin datos y textos largos con diferencia */
+.status-pending { background: rgba(255,255,255,0.06); color: var(--texto-secundario); border: 1px solid rgba(255,255,255,0.25); }
+.status-badge.status-error { white-space: normal; text-align: left; line-height: 1.35; }
+
+/* Módulo 6: la serie 4 (segunda serie verde) solo se muestra si se usó, también al imprimir */
+.m6-data-row.m6-oculta, body.print-mode-reporte .m6-data-row.m6-oculta { display: none !important; }
+
 @media print {
     .sync-badge, .sync-login { display: none !important; }
     body.print-mode-reporte #hoja-5 { padding: 1.2cm 1.3cm !important; }

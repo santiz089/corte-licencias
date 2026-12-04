@@ -161,13 +161,18 @@ function actualizarControlGeneral() {
 
     const badgeLicenciasM4 = document.getElementById('m4-badge-licencias');
     if(badgeLicenciasM4) {
-        if(totalFoliosM4 === totalTramitesM4 && totalFoliosM4 > 0) {
+        if(totalFoliosM4 === 0 && totalTramitesM4 === 0) {
+            badgeLicenciasM4.textContent = "PENDIENTE";
+            badgeLicenciasM4.style.color = "var(--texto-secundario)";
+            badgeLicenciasM4.style.borderColor = "rgba(255,255,255,0.25)";
+            badgeLicenciasM4.style.background = "rgba(255,255,255,0.05)";
+        } else if(totalFoliosM4 === totalTramitesM4) {
             badgeLicenciasM4.textContent = "✔ CUADRÓ";
             badgeLicenciasM4.style.color = "var(--accent-green)";
             badgeLicenciasM4.style.borderColor = "var(--accent-green)";
             badgeLicenciasM4.style.background = "rgba(52, 211, 153, 0.15)";
         } else {
-            badgeLicenciasM4.textContent = "✖ ERROR DE CUADRE";
+            badgeLicenciasM4.textContent = `✖ Folios ${totalFoliosM4} ≠ Trámites ${totalTramitesM4} (dif: ${Math.abs(totalFoliosM4 - totalTramitesM4)})`;
             badgeLicenciasM4.style.color = "var(--accent-warm)";
             badgeLicenciasM4.style.borderColor = "var(--accent-warm)";
             badgeLicenciasM4.style.background = "rgba(255, 42, 95, 0.15)";
@@ -199,13 +204,18 @@ function actualizarControlGeneral() {
 
     const badgeActasM4 = document.getElementById('m4-badge-actas');
     if(badgeActasM4) {
-        if(actasFoliosM4 === actasTramitesM4 && actasFoliosM4 > 0) {
+        if(actasFoliosM4 === 0 && actasTramitesM4 === 0) {
+            badgeActasM4.textContent = "PENDIENTE";
+            badgeActasM4.style.color = "var(--texto-secundario)";
+            badgeActasM4.style.borderColor = "rgba(255,255,255,0.25)";
+            badgeActasM4.style.background = "rgba(255,255,255,0.05)";
+        } else if(actasFoliosM4 === actasTramitesM4) {
             badgeActasM4.textContent = "✔ CUADRÓ";
             badgeActasM4.style.color = "var(--accent-green)";
             badgeActasM4.style.borderColor = "var(--accent-green)";
             badgeActasM4.style.background = "rgba(52, 211, 153, 0.15)";
         } else {
-            badgeActasM4.textContent = "✖ ERROR DE CUADRE";
+            badgeActasM4.textContent = `✖ Folios ${actasFoliosM4} ≠ Trámites ${actasTramitesM4} (dif: ${Math.abs(actasFoliosM4 - actasTramitesM4)})`;
             badgeActasM4.style.color = "var(--accent-warm)";
             badgeActasM4.style.borderColor = "var(--accent-warm)";
             badgeActasM4.style.background = "rgba(255, 42, 95, 0.15)";
@@ -324,6 +334,11 @@ function actualizarControlGeneral() {
     setVal('m6-fin-s2', getVal('f-fin-lila-2'));
     setVal('m6-ini-s3', getVal('f-ini-verde'));
     setVal('m6-fin-s3', getVal('f-fin-verde'));
+    setVal('m6-ini-s4', getVal('f-ini-verde-2'));
+    setVal('m6-fin-s4', getVal('f-fin-verde-2'));
+    // La serie 4 (segunda serie verde) solo aparece en pantalla e impresión si se usó
+    const usaS4 = !!(getVal('f-ini-verde-2') || getVal('f-fin-verde-2'));
+    document.querySelectorAll('.m6-s4').forEach(r => r.classList.toggle('m6-oculta', !usaS4));
             
     let m6Canc = lilasCanc + verdesCanc;
     setVal('m6-canceladas', m6Canc);
@@ -388,12 +403,12 @@ function calcularCuadre() {
     let tramitesEfectivos = totalTramites - totalCanceladas;
 
     if (totalFolios === 0 && totalTramites === 0 && totalAfluencia === 0) {
-        badgeCuadre.className = 'status-badge status-error';
-        badgeCuadre.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> FALTAN DATOS`;
+        badgeCuadre.className = 'status-badge status-pending';
+        badgeCuadre.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> PENDIENTE`;
     } else {
         let errores = [];
-        if (totalFolios !== totalTramites) errores.push("Folios ≠ Micas");
-        if (totalAfluencia !== tramitesEfectivos) errores.push("Afluencia ≠ Trámites");
+        if (totalFolios !== totalTramites) errores.push(`Folios ${totalFolios} ≠ Micas ${totalTramites} (dif: ${Math.abs(totalFolios - totalTramites)})`);
+        if (totalAfluencia !== tramitesEfectivos) errores.push(`Afluencia ${totalAfluencia} ≠ Trámites ${tramitesEfectivos} (dif: ${Math.abs(totalAfluencia - tramitesEfectivos)})`);
 
         if (errores.length === 0) {
             badgeCuadre.className = 'status-badge status-ok';
@@ -455,17 +470,17 @@ function calcularCuadreActas() {
     if (lblActasCanceladas) lblActasCanceladas.textContent = canc;
 
     if (usadasActas === 0 && totalFUTSimples === 0 && totalPersonas === 0 && actasEmitidas === 0 && canc === 0) {
-        badgeCuadreActas.className = 'status-badge status-error';
-        badgeCuadreActas.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> FALTAN DATOS`;
+        badgeCuadreActas.className = 'status-badge status-pending';
+        badgeCuadreActas.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> PENDIENTE`;
     } else {
         let errores = [];
         
         if (usadasActas !== (actasEmitidas + canc)) {
-            errores.push("Folios ≠ Actas + Canc");
+            errores.push(`Folios ${usadasActas} ≠ Actas + Canc ${actasEmitidas + canc} (dif: ${Math.abs(usadasActas - actasEmitidas - canc)})`);
         }
         
         if (totalPersonas !== totalFUTSimples) {
-            errores.push("Personas ≠ Recibos FUT");
+            errores.push(`Personas ${totalPersonas} ≠ Recibos FUT ${totalFUTSimples} (dif: ${Math.abs(totalPersonas - totalFUTSimples)})`);
         }
 
         if (errores.length === 0) {
@@ -514,7 +529,7 @@ function calcularCuadreTesoreria() {
     } else if (certisAflu === certisTram) {
         badgeCertis.style.color = "var(--accent-green)"; badgeCertis.textContent = "✔ Cuadró Certis: OK"; okCertis = true;
     } else {
-        badgeCertis.style.color = "var(--accent-warm)"; badgeCertis.textContent = "✖ Error en Certis";
+        badgeCertis.style.color = "var(--accent-warm)"; badgeCertis.textContent = `✖ Certis: afluencia ${certisAflu} ≠ trámites ${certisTram} (dif: ${Math.abs(certisAflu - certisTram)})`;
     }
 
     let constAflu = 0, constTram = 0;
@@ -527,18 +542,18 @@ function calcularCuadreTesoreria() {
     } else if (constAflu === constTram) {
         badgeConst.style.color = "var(--accent-green)"; badgeConst.textContent = "✔ Cuadre: OK"; okConst = true;
     } else {
-        badgeConst.style.color = "var(--accent-warm)"; badgeConst.textContent = "✖ Error Constancias";
+        badgeConst.style.color = "var(--accent-warm)"; badgeConst.textContent = `✖ Constancias: afluencia ${constAflu} ≠ trámites ${constTram} (dif: ${Math.abs(constAflu - constTram)})`;
     }
 
     if (totalAflu === 0 && totalTram === 0) {
-        badgeCuadreTeso.className = 'status-badge status-error';
-        badgeCuadreTeso.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> FALTAN DATOS`;
+        badgeCuadreTeso.className = 'status-badge status-pending';
+        badgeCuadreTeso.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> PENDIENTE`;
     } else if (okCertis && okConst) {
         badgeCuadreTeso.className = 'status-badge status-ok';
         badgeCuadreTeso.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> SECCIONES CUADRADAS`;
     } else {
         badgeCuadreTeso.className = 'status-badge status-error';
-        badgeCuadreTeso.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg> REVISAR DESGLOSES`;
+        badgeCuadreTeso.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg> REVISAR: ${[!okCertis ? `Certis ${certisAflu} ≠ ${certisTram} (dif: ${Math.abs(certisAflu - certisTram)})` : "", !okConst ? `Constancias ${constAflu} ≠ ${constTram} (dif: ${Math.abs(constAflu - constTram)})` : ""].filter(Boolean).join(" | ")}`;
     }
     
     actualizarControlGeneral(); 

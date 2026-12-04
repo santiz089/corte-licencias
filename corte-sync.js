@@ -84,7 +84,9 @@
 
     // 3) Recalcular con la lógica original de script.js
     if (changed || !apply.done) {
-      ["f-ini-lila", "acta-f-ini", "m3-am"].forEach(id => { const el = $id(id); if (el) el.dispatchEvent(new Event("input", { bubbles: true })); });
+      // f-ini-lila → cuadre de licencias · acta-f-ini → actas · .teso-calc-aflu → Tesorería (badges de Certis y Constancias)
+      [$id("f-ini-lila"), $id("acta-f-ini"), document.querySelector(".teso-calc-aflu"), $id("m3-am")]
+        .forEach(el => { if (el) el.dispatchEvent(new Event("input", { bubbles: true })); });
       apply.done = true;
     }
   }
