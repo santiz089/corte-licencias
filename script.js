@@ -9,6 +9,10 @@ const btnPlana = document.getElementById('btn-vista-plana');
 const indicador = document.getElementById('controlesIndicator');
 let isFlatMode = false;
 
+// Celular / pantalla angosta: mismo corte que el bloque «RESPONSIVO CELULAR» de styles.css
+const mqCelular = window.matchMedia('(max-width: 900px)');
+const esCelular = () => mqCelular.matches;
+
 function moverIndicador(btn) {
     if (!btn) return;
     indicador.style.left = btn.offsetLeft + 'px';
@@ -36,10 +40,26 @@ function setVista(vista) {
 }
 window.addEventListener('load', () => moverIndicador(btn3D));
 
+let vistaAntesDeCelular = null;   // vista que tenía la computadora antes de pasar a celular
+function ajustarVistaPantalla() {
+    if (esCelular()) {
+        if (vistaAntesDeCelular === null) vistaAntesDeCelular = isFlatMode ? 'plana' : '3d';
+        if (!isFlatMode) setVista('plana');
+    } else if (vistaAntesDeCelular !== null) {
+        const v = vistaAntesDeCelular;
+        vistaAntesDeCelular = null;
+        setVista(v);
+    }
+}
+window.addEventListener('load', ajustarVistaPantalla);
+if (mqCelular.addEventListener) mqCelular.addEventListener('change', ajustarVistaPantalla);
+else if (mqCelular.addListener) mqCelular.addListener(ajustarVistaPantalla);   // Safari antiguo
+
 // --- NAVEGACIÓN ENTRE TARJETAS ---
 const totalHojas = 7;
 const botonesSidebar = document.querySelectorAll('.sidebar-btn');
 
+let hojaVisible = 0;
 function cambiarHoja(indiceDestino) {
     botonesSidebar.forEach((btn, index) => {
         if (index === indiceDestino) btn.classList.add('active');
@@ -55,6 +75,15 @@ function cambiarHoja(indiceDestino) {
         else if (i === (indiceDestino + 2) % totalHojas) hoja.classList.add('sibling-2');
         else hoja.classList.add('oculta');
     }
+
+    // En celular: mostrar el botón activo en la barra y subir al inicio de la hoja.
+    // Solo cuando de verdad cambia de hoja (cada toque dentro de la hoja también llama a seleccionarTarjeta).
+    if (esCelular() && indiceDestino !== hojaVisible) {
+        const btn = botonesSidebar[indiceDestino];
+        if (btn) btn.scrollIntoView({ inline: 'center', block: 'nearest' });
+        window.scrollTo(0, 0);
+    }
+    hojaVisible = indiceDestino;
 }
 
 function actualizarNavegacion(nuevoIndice) {
@@ -583,7 +612,7 @@ function iniciarPhysics() {
 }
 
 window.addEventListener('mousemove', (e) => {
-    if (isFlatMode) return;
+    if (isFlatMode || esCelular()) return;
     const rect = tiltWrapper.getBoundingClientRect();
     const centroX = rect.left + rect.width / 2;
     const centroY = rect.top + rect.height / 2;
@@ -646,6 +675,8 @@ function imprimirCaratula() {
 }
 
 function imprimirReporte() {
+    // Mostrar primero el Módulo 6 para que nunca salga en blanco (desde otro módulo o desde el celular)
+    seleccionarTarjeta(5);
     // Activar modo de impresión de Reporte Final
     tituloPDF('Reporte');
     document.body.classList.add('print-mode-reporte');

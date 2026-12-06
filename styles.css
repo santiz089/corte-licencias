@@ -613,3 +613,129 @@ h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; col
     body.print-mode-reporte #hoja-5 { padding: 1.2cm 1.3cm !important; }
     body.print-mode-caratula .print-only-caratula { padding-left: 1cm !important; padding-right: 1cm !important; height: 27.9cm !important; }
 }
+
+
+/* =========================================================
+   RESPONSIVO CELULAR (360–430 px)
+   Solo pantalla (@media screen): la impresión y la computadora
+   (más de 900 px) no cambian.
+   ========================================================= */
+@media screen and (max-width: 900px) {
+    /* --- Página: flujo normal con desplazamiento vertical --- */
+    html, body { height: auto; }
+    body { display: block; overflow: auto; overflow-x: hidden; height: auto; min-height: 100vh; perspective: none; }
+    .aurora-blob { position: fixed; opacity: 0.18; }
+    .main-wrapper, #tilt-wrapper, .tilt-wrapper, .escenario-3d, .pantalla-interior {
+        position: static; display: block; width: 100%; height: auto;
+        transform: none !important; perspective: none; transform-style: flat;
+    }
+    .controles { display: none; }
+
+    /* --- Navegación: barra superior fija con pastillas deslizables --- */
+    .sidebar-glass {
+        position: sticky; top: 0; z-index: 300;
+        width: auto; height: auto; margin: 0; border-radius: 0;
+        padding: 8px; flex-direction: row; align-items: center; gap: 0;
+        border-width: 0 0 1px 0;
+        background: rgba(10, 12, 18, 0.92);
+    }
+    .sidebar-glass::after { display: none; }
+    .sidebar-brand { display: none; }
+    .sidebar-nav {
+        flex-direction: row; flex-grow: 1; gap: 6px;
+        overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; scroll-padding-inline: 12px;
+    }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+    .sidebar-btn {
+        flex-shrink: 0; white-space: nowrap; min-height: 44px;
+        padding: 8px 14px; gap: 8px; font-size: 0.86rem;
+        border: 1px solid rgba(255,255,255,0.12); border-left-width: 1px;
+        border-radius: 999px; background: rgba(255,255,255,0.04);
+    }
+    .sidebar-btn:hover { transform: none; }
+    .sidebar-btn.active {
+        border-left-width: 1px; border-color: var(--btn-accent);
+        background: color-mix(in srgb, var(--btn-accent) 18%, transparent);
+    }
+    /* Orden solo visual (los onclick no cambian):
+       1 Licencias · 4 Control General · 5 Reporte Final · 6 Impresión · 7 Reporte Diario · 3 Tesorería · 2 Actas */
+    .sidebar-nav .sidebar-btn:nth-child(1) { order: 1; }
+    .sidebar-nav .sidebar-btn:nth-child(4) { order: 2; }
+    .sidebar-nav .sidebar-btn:nth-child(5) { order: 3; }
+    .sidebar-nav .sidebar-btn:nth-child(6) { order: 4; }
+    .sidebar-nav .sidebar-btn:nth-child(7) { order: 5; }
+    .sidebar-nav .sidebar-btn:nth-child(3) { order: 6; }
+    .sidebar-nav .sidebar-btn:nth-child(2) { order: 7; }
+
+    /* --- Hojas: una a la vez, en flujo normal --- */
+    .hoja {
+        position: static; width: auto; height: auto; top: auto; left: auto;
+        margin: 12px 10px 90px; padding: 16px;
+        transform: none !important; filter: none !important; opacity: 1;
+        pointer-events: auto; transition: none;
+    }
+    .hoja:not(.active) { display: none; }
+    .hoja-header { margin-bottom: 12px; }
+    .hoja-header h2 { font-size: 1.15rem; }
+    .hoja-scroll-body { height: auto; min-height: 0; overflow: visible; padding-right: 0; flex-grow: 0; }
+
+    /* --- Cuadrículas --- */
+    .grid-2-col, .cg-grid, .m6-grid, .m6-folios-grid, .modal-grid-compacto { grid-template-columns: minmax(0, 1fr); }
+    /* que ninguna columna se ensanche por su contenido (si no, las tablas quedan recortadas en vez de deslizarse) */
+    .grid-2-col > *, .cg-grid > *, .cg-col, .cg-box, .m6-grid > *, .m6-folios-grid > *, .modal-grid-compacto > *, .flex-row > * { min-width: 0; }
+    .grid-afluencia-horario { grid-template-columns: repeat(3, 1fr); }
+    .flex-row { flex-wrap: wrap; }
+
+    /* Gráficas del Módulo 1: se deslizan de lado para que el texto se lea */
+    .grafica-box { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .grafica-box svg { min-width: 620px; }
+
+    /* --- Panel de cuadre --- */
+    .cuadre-panel { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 14px; }
+    .cuadre-stats { flex-wrap: wrap; gap: 12px 18px; }
+    .cuadre-panel .status-badge { width: 100%; justify-content: center; white-space: normal; text-align: center; }
+
+    /* --- Campos --- */
+    .input-glass { font-size: 16px; min-height: 40px; }   /* 16 px evita el zoom automático del iPhone */
+    .fila-input { flex-wrap: wrap; gap: 6px 10px; }
+    .fila-input label { flex: 1 1 auto; min-width: 0; }
+    .fila-input .input-folio { width: 100% !important; }
+    .hora-inputs .input-glass { width: 100%; min-width: 0; }
+
+    /* --- Módulo 4: tablas deslizables y textos de al menos 14 px --- */
+    .cg-box { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .cg-table { min-width: 460px; }
+    .cg-table th, .cg-table td, .cg-table input { font-size: 14px; }
+    .cg-table input { min-height: 32px; }
+    .fila-sm { font-size: 14px; padding: 6px 4px; }
+    .fila-sm label { max-width: 65%; }
+    .fila-sm input { width: 72px; font-size: 14px; min-height: 32px; }
+    .cg-header-sm { font-size: 0.8rem; }
+
+    /* --- Módulo 5: tablas a lo ancho (tienen width en línea) --- */
+    .m5-grid { flex-direction: column; align-items: stretch; }
+    .m5-grid > div { width: 100% !important; }
+    .m5-table-wrap { width: 100% !important; }
+    .m5-row, .m5-input { font-size: 14px; }
+    .m5-toolbar { flex-wrap: wrap; justify-content: flex-start; }
+
+    /* --- Módulo 6 en pantalla --- */
+    .m6-panel { padding: 12px; }
+    .m6-header { flex-wrap: wrap; gap: 10px; }
+    .m6-logos img, .m6-header img { max-height: 48px; width: auto; }
+    .m6-date-row { flex-wrap: wrap; justify-content: flex-start; }
+
+    /* --- Modal «Mostrar en texto simple» --- */
+    .modal-contenido { max-height: 90vh; overflow-y: auto; padding: 12px 14px; }
+
+    /* --- Indicador de sincronización: pequeño, abajo a la derecha --- */
+    .sync-badge { right: 10px; bottom: 10px; padding: 4px 4px 4px 10px; gap: 6px; font-size: 0.68rem; max-width: calc(100vw - 20px); }
+    .sync-badge a { padding: 4px 8px; }
+}
+
+@media screen and (max-width: 420px) {
+    .grid-afluencia-horario { grid-template-columns: repeat(2, 1fr); }
+    .hoja { margin: 10px 8px 90px; padding: 14px 12px; }
+    .sidebar-btn { padding: 8px 12px; font-size: 0.82rem; }
+}
