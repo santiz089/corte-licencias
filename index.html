@@ -345,6 +345,29 @@
   details.hpast summary small{font-weight:500;color:var(--muted);font-size:12.5px}
   details.hpast[open] summary{margin-bottom:10px}
 
+  /* ----- Anotaciones de folios (conciliación de reportes) ----- */
+  .rv{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .man-tag{display:inline-block;font-size:11.5px;font-weight:700;color:var(--yellow);border:1px solid rgba(255,194,46,.5);border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .conc-btn{width:100%;margin-top:10px;border-color:rgba(255,194,46,.6)!important;color:var(--yellow)}
+  .conc{margin:10px 0 4px;padding:12px;border-radius:12px;border:1.5px dashed rgba(255,194,46,.55);background:rgba(0,0,0,.22)}
+  .conc-t{font-weight:800;font-size:15px;margin-bottom:6px;color:var(--yellow)}
+  .conc .fld-row input.in{width:92px;text-align:center;flex-shrink:0}
+  .conc-dif{color:var(--yellow)!important;font-weight:700} .conc-dif.ok{color:var(--muted)!important;font-weight:500}
+  .conc-blk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:rgba(0,0,0,.18)}
+  .conc-blk h4{font-size:14.5px;margin-bottom:6px}
+  .conc-cnt{font-weight:800;color:var(--yellow);margin:2px 0 6px} .conc-cnt.ok{color:var(--verde)}
+  .conc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .conc-row:last-child{border-bottom:0}
+  .conc-row .nm{font-size:14px;min-width:0} .conc-row .nm small{display:block;color:var(--muted);font-size:12px}
+  .conc-row .val{min-width:44px;text-align:center;font-family:var(--font-d);font-weight:800;font-size:18px}
+  .conc .step button:disabled{opacity:.3;cursor:not-allowed}
+  .conc select.in{width:auto;min-width:110px;font-family:var(--font-b)}
+  .conc-res{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(43,228,242,.08);border:1px solid rgba(43,228,242,.4);font-weight:700;font-size:14px}
+  .conc .mini.ok:disabled{opacity:.4;cursor:not-allowed}
+  .aj-list{margin-top:10px;display:grid;gap:6px}
+  .aj-it{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:8px 10px;border:1px solid rgba(255,194,46,.4);border-radius:10px;background:rgba(255,194,46,.06)}
+  .aj-it span{min-width:0;overflow-wrap:anywhere}
+
   /* ----- Ajustes para celular ----- */
   @media(max-width:760px){
     header{padding:8px 12px;gap:8px;flex-wrap:nowrap}
@@ -689,6 +712,29 @@ function marks(day) {
   return out;
 }
 
+/* ---------- ajustes por anotaciones de folios ----------
+   ajustes/<id>: { k, h, tr: { NP?, RepNP?, ... }, H, M, t, por }  (valores con signo)
+   Misma función que en corte-sync.js: si cambias una, cambia la otra. */
+const TR_CODIGOS = ["NP", "RepNP", "DNP", "NA", "RA", "RepA", "D3", "P", "RepP", "RepPerm"];
+function ajustesTot(day) {
+  const out = { tr: Object.fromEntries(TR_CODIGOS.map(c => [c, 0])), H: 0, M: 0, n: 0, porHora: {}, lista: [] };
+  for (const [id, a] of Object.entries((day || {}).ajustes || {})) {
+    if (!a || typeof a !== "object") continue;
+    let n = 0;
+    for (const c of TR_CODIGOS) { const v = Number((a.tr || {})[c]) || 0; out.tr[c] += v; n += v; }
+    const H = Number(a.H) || 0, M = Number(a.M) || 0, h = Number(a.h);
+    out.H += H; out.M += M; out.n += n;
+    if (h >= 9 && h <= 20) {
+      const ph = out.porHora[h] || (out.porHora[h] = { H: 0, M: 0, n: 0 });
+      ph.H += H; ph.M += M; ph.n += n;
+    }
+    out.lista.push({ id, ...a, n });
+  }
+  out.lista.sort((a, b) => (a.t || 0) - (b.t || 0));
+  return out;
+}
+const fmtS = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);   // +3 / −2 / 0
+
 /* ---------- turnos sin cita (HS / MS + saltados) ---------- */
 function infoTurnos(all) {
   const sinCita = all.filter(m => m.p === "HS" || m.p === "MS");
@@ -769,7 +815,8 @@ function proyData(all) {
   const meta = num(P.meta) || META_DEF;
   const comidas = getComidasCfg();
   const sis = getSistemaCfg();
-  const total = all.length;
+  const aj = ajustesTot(DAY);
+  const total = all.length + aj.n;   // casillas + ajustes por anotaciones
 
   const minPausaActiva = sis.pausaInicio ? Math.max(0, (now().getTime() - sis.pausaInicio) / 60000) : 0;
   const minCaida = sis.minPerdidos + minPausaActiva;
@@ -810,11 +857,11 @@ function proyData(all) {
   const holguraPlan = demandaPlan != null ? capUtil - demandaPlan : null;
 
   // licencias por hora y acumulado
-  const porHora = HORAS.map(h => ({ h, n: all.filter(x => x.h === h).length }));
+  const porHora = HORAS.map(h => ({ h, n: all.filter(x => x.h === h).length + ((aj.porHora[h] || {}).n || 0) }));
   const ch = Math.floor(m / 60);
   const prev = porHora.find(x => x.h === ch - 1);
 
-  return { m, mEff, meta, comidas, sis, minPausaActiva, minCaida, total,
+  return { m, mEff, meta, comidas, sis, minPausaActiva, minCaida, total, aj,
            hTrans, hRest, hTransEff, hRestCierre, hRestLic,
            confiable, ritmo, caben, proyeccion, necesario, fila,
            regS, regF, safValidas, safEfectivas, lS, lF, porLlegarS, porLlegarF, porLlegar,
@@ -921,7 +968,7 @@ function chartSVG(d, theme = "dark", W = 900, H = 380) {
   }
   // cortes enviados (rombos: 12:00, 15:00 y 18:00)
   for (const r of REPORTES) {
-    if (r.k === "9") continue;
+    if (r.k === "9" || r.k === "cierre") continue;
     const e = ((DAY.rep || {})[r.k] || {}).enviado; if (!e || !e.cifras) continue;
     const v = (e.cifras.np || 0) + (e.cifras.otras || 0), cx = X(r.h * 60), cy = Y(v);   // dig ya está dentro de np
     s += `<path d="M${cx} ${cy - 8} L${cx + 8} ${cy} L${cx} ${cy + 8} L${cx - 8} ${cy} Z" fill="none" stroke="${C.rep}" stroke-width="1.6" data-tip="Corte ${r.label} enviado · ${v} (NP ${e.cifras.np} · de ellas dig ${e.cifras.dig} · otras ${e.cifras.otras}) · fila ${e.cifras.fila ?? "—"}"/>`;
@@ -1194,7 +1241,11 @@ function renderProy(all, canc) {
   if (!d.terminado && !d.antes && d.turnosRestantesCap === 0) A.push(["bad", "Ya no caben turnos sin cita hoy antes de las 20:00. Si se dan más, habrá gente sin atender o retraso en el cuadre."]);
   const nCanc = canc.length;
   if (all.length >= 20 && nCanc / (all.length + nCanc) > 0.03) A.push(["warn", `Van ${nCanc} micas canceladas (${Math.round(nCanc / (all.length + nCanc) * 100)} %). Vale la pena revisar la impresora o el chip.`]);
-  for (const r of REPORTES) if (estadoReporte(r) === "vencido") A.push(["warn", `El reporte de las ${r.label} no se marcó como enviado.`]);
+  for (const r of REPORTES) if (estadoReporte(r) === "vencido") A.push(["warn", `${r.k === "cierre" ? "El reporte de cierre del día (8:30 pm)" : `El reporte de las ${r.label}`} no se marcó como enviado.`]);
+  if (d.aj.lista.length) {
+    const tocadas = d.aj.lista.reduce((acc, a) => acc + Object.values(a.tr || {}).reduce((x, v) => x + Math.abs(Number(v) || 0), 0), 0);
+    A.push(["", `Hoy se ajustaron ${tocadas} licencias con las anotaciones de folios (${Math.max(0, d.aj.n)} sin marcar en su momento). Marcar cada licencia al pasar a foto evita esto.`]);
+  }
   if (!A.length) A.push(["ok", "Todo en orden por ahora."]);
   const GRAV = { bad: 0, warn: 1, ok: 2, "": 3 };
   A.sort((a, b) => (GRAV[a[0]] ?? 3) - (GRAV[b[0]] ?? 3));   // rojas primero (orden estable)
@@ -1204,20 +1255,20 @@ function renderProy(all, canc) {
   $("#pAlerts").innerHTML = (alertasTodas ? A : A.slice(0, 3)).map(([c, t]) => `<div class="al ${c}"><span>${c === "bad" ? "⛔" : c === "warn" ? "⚠️" : c === "ok" ? "✅" : "ℹ️"}</span><span>${t}</span></div>`).join("");
 
   // resumen
-  const c = cifras(all), t = infoTurnos(all);
-  const H = all.filter(x => x.p[0] === "H").length, M = all.length - H;
-  const S = all.filter(x => x.p[1] === "S").length;
+  const c = cifras(all), t = infoTurnos(all), aj = d.aj, tot = d.total;
+  const H = all.filter(x => x.p[0] === "H").length + aj.H, M = all.filter(x => x.p[0] === "M").length + aj.M;
+  const S = all.filter(x => x.p[1] === "S").length, C = all.length - S;
   const v1 = all.filter(x => x.v === "V1").length, v2 = all.filter(x => x.v === "V2").length;
   const cv = canc.filter(([, x]) => x.color === "verde").length, cm = nCanc - cv;
   const pct = (a, b) => b ? ` (${Math.round(a / b * 100)} %)` : "";
   const ln = (a, b) => `<div class="ln"><span>${a}</span><b>${b}</b></div>`;
   $("#pRes").innerHTML = `
-    <div class="rg"><h4>Licencias (como en el reporte)</h4>${ln("Nueva Permanente (NP + Rep NP + DNP)", c.np)}${ln("&nbsp;&nbsp;↳ de ellas, Digitales a físicas (DNP)", c.dig)}${ln("Otras (verdes)", c.otras)}${ln("Total (NP + Otras)", all.length)}</div>
-    <div class="rg"><h4>Personas</h4>${ln("Hombres", H + pct(H, all.length))}${ln("Mujeres", M + pct(M, all.length))}${ln("Con cita", (all.length - S) + pct(all.length - S, all.length))}${ln("Sin cita", S + pct(S, all.length))}</div>
-    <div class="rg"><h4>Ventanillas</h4>${ln("Ventanilla 1", v1 + pct(v1, all.length))}${ln("Ventanilla 2", v2 + pct(v2, all.length))}${ln("Minutos por licencia (aprox.)", d.confiable ? (120 / d.ritmo).toFixed(1) : "—")}</div>
+    <div class="rg"><h4>Licencias (como en el reporte)</h4>${ln("Nueva Permanente (NP + Rep NP + DNP)", c.np)}${ln("&nbsp;&nbsp;↳ de ellas, Digitales a físicas (DNP)", c.dig)}${ln("Otras (verdes)", c.otras)}${ln("Total (NP + Otras)", tot)}${aj.lista.length ? ln("Ajustes por anotaciones", `${fmtS(aj.n)} (${aj.lista.length} ${aj.lista.length === 1 ? "ajuste" : "ajustes"})`) : ""}</div>
+    <div class="rg"><h4>Personas</h4>${ln("Hombres", H + pct(H, tot))}${ln("Mujeres", M + pct(M, tot))}${ln("Con cita", C + pct(C, tot))}${ln("Sin cita", S + pct(S, tot))}${aj.n ? ln("Sin dato de cita (ajustes)", fmtS(aj.n)) : ""}</div>
+    <div class="rg"><h4>Ventanillas</h4>${ln("Ventanilla 1", v1 + pct(v1, tot))}${ln("Ventanilla 2", v2 + pct(v2, tot))}${aj.n ? ln("Ajustes por anotaciones", fmtS(aj.n)) : ""}${ln("Minutos por licencia (aprox.)", d.confiable ? (120 / d.ritmo).toFixed(1) : "—")}</div>
     <div class="rg"><h4>Citas</h4>${ln("SEMOVI atendidas / registradas", `${d.lS} / ${d.regS || "—"}`)}${ln("SAF válidas / lista", `${d.lF} / ${d.safEfectivas}${d.safValidas != null ? ` (de ${d.regF})` : ""}`)}${ln("Válidas por llegar", d.porLlegar)}</div>
     <div class="rg"><h4>Turnos sin cita</h4>${ln("Fichas entregadas hasta", d.turnosPlan != null ? "#" + d.turnosPlan : "—")}${d.turnosPend != null ? ln("Con ficha, por pasar", d.turnosPend) : ""}${ln("Atendidos", t.atendidos)}${t.saltados.length > 0 ? ln("Saltados", t.saltados.length) : ""}</div>
-    <div class="rg"><h4>Micas</h4>${ln("Canceladas verdes", cv)}${ln("Canceladas moradas", cm)}${ln("Micas usadas (emitidas + canceladas)", all.length + nCanc)}</div>`;
+    <div class="rg"><h4>Micas</h4>${ln("Canceladas verdes", cv)}${ln("Canceladas moradas", cm)}${ln("Micas usadas (emitidas + canceladas)", tot + nCanc)}</div>`;
 }
 
 /* ---------- interacción del apartado ---------- */
@@ -1339,7 +1390,7 @@ function render() {
   renderProy(all, canc);            // Turnos y Día (los campos con el cursor no se sobrescriben)
   if (role) renderVent(all, canc);
   if ($("#vRes").open) renderRes(all, canc);
-  if (!document.querySelector("#repBox input:focus")) renderRep(all);
+  if (!document.querySelector("#repBox input:focus, #repBox select:focus")) renderRep(all);
   syncAvisoTop();
 }
 
@@ -1449,16 +1500,19 @@ function renderTurnosInputs(d) {
 }
 
 function renderRes(all, canc) {
+  const aj = ajustesTot(DAY);
+  let tH = 0, tM = 0, tA = 0;
   const rows = HORAS.map(h => {
-    const m = all.filter(x => x.h === h);
-    const H = m.filter(x => x.p[0] === "H").length, M = m.filter(x => x.p[0] === "M").length;
-    return `<tr><td>${h}:00</td><td>${H}</td><td>${M}</td><td>${m.filter(x => x.p[1] === "C").length}</td><td>${m.filter(x => x.p[1] === "S").length}</td><td><b>${H + M}</b></td></tr>`;
+    const m = all.filter(x => x.h === h), ph = aj.porHora[h] || { H: 0, M: 0, n: 0 };
+    const H = m.filter(x => x.p[0] === "H").length + ph.H, M = m.filter(x => x.p[0] === "M").length + ph.M;
+    tH += H; tM += M; tA += ph.n;
+    return `<tr><td>${h}:00</td><td>${H}</td><td>${M}</td><td>${m.filter(x => x.p[1] === "C").length}</td><td>${m.filter(x => x.p[1] === "S").length}</td><td>${ph.n ? fmtS(ph.n) : ""}</td><td><b>${H + M}</b></td></tr>`;
   }).join("");
-  $("#resHoras").innerHTML = `<tr><th>Hora</th><th>H</th><th>M</th><th>Con cita</th><th>Sin cita</th><th>Total</th></tr>${rows}
-    <tr><th>Total</th><th>${all.filter(x => x.p[0] === "H").length}</th><th>${all.filter(x => x.p[0] === "M").length}</th><th>${all.filter(x => x.p[1] === "C").length}</th><th>${all.filter(x => x.p[1] === "S").length}</th><th>${all.length}</th></tr>`;
+  $("#resHoras").innerHTML = `<tr><th>Hora</th><th>H</th><th>M</th><th>Con cita</th><th>Sin cita</th><th>Ajuste</th><th>Total</th></tr>${rows}
+    <tr><th>Total</th><th>${tH}</th><th>${tM}</th><th>${all.filter(x => x.p[1] === "C").length}</th><th>${all.filter(x => x.p[1] === "S").length}</th><th>${tA ? fmtS(tA) : ""}</th><th>${tH + tM}</th></tr>`;
   const cv = canc.filter(([, c]) => c.color === "verde").length, cm = canc.length - cv;
   $("#resTram").innerHTML = `<tr><th>Trámite</th><th>Mica</th><th>Cantidad</th></tr>` +
-    TRAMITES.map(t => `<tr><td>${t.n}</td><td>${t.mica === "verde" ? "Verde" : "Morada"}</td><td>${all.filter(x => x.tr === t.c).length}</td></tr>`).join("") +
+    TRAMITES.map(t => `<tr><td>${t.n}</td><td>${t.mica === "verde" ? "Verde" : "Morada"}</td><td>${all.filter(x => x.tr === t.c).length + aj.tr[t.c]}${aj.tr[t.c] ? ` <small class="msg" style="display:inline">(${fmtS(aj.tr[t.c])} ajuste)</small>` : ""}</td></tr>`).join("") +
     `<tr><td>Canceladas</td><td>Verde / Morada</td><td>${cv} / ${cm}</td></tr>`;
 }
 
@@ -1467,11 +1521,14 @@ const REPORTES = [
   { k: "9",  h: 9,  label: "9:00 am" },
   { k: "12", h: 12, label: "12:00 pm" },
   { k: "15", h: 15, label: "3:00 pm" },
-  { k: "18", h: 18, label: "6:00 pm" }
+  { k: "18", h: 18, label: "6:00 pm" },
+  { k: "cierre", h: 20.5, label: "8:30 pm (cierre)" }
 ];
+const repTitulo = r => r.k === "cierre" ? "Cierre del día" : `Reporte ${r.label}`;
 const AVISO_MIN = 10; // minutos antes
-function cifras(all) {
-  const c = tr => all.filter(x => tr.includes(x.tr)).length;
+function cifras(all, aj = ajustesTot(DAY)) {
+  // casillas + ajustes por anotaciones
+  const c = tr => all.filter(x => tr.includes(x.tr)).length + tr.reduce((s, k) => s + (aj.tr[k] || 0), 0);
   return {
     np: c(["NP", "RepNP", "DNP"]),   // DNP también es Nueva Permanente
     dig: c(["DNP"]),                 // desglose informativo: ya viene dentro de np
@@ -1487,7 +1544,7 @@ function textoReporte(r, d) {
       `Número de apoyos: ${d.apoyos ?? "—"}\n` +
       `Total de personas en fila: ${d.fila ?? "—"}`;
   }
-  return `Reporte ${r.label} · Tesorería Express Félix Cuevas\n` +
+  return `${repTitulo(r)} · Tesorería Express Félix Cuevas\n` +
     `Número de personas en fila: ${d.fila ?? "—"}\n` +
     `Número de operadores en turno: ${d.oper ?? "—"}\n` +
     `Número de licencias emitidas Nueva Permanente: ${d.np}\n` +
@@ -1524,11 +1581,14 @@ function repVals(r, d, live) {
     const o = DAY.ofi || {};
     return { oper: d.oper ?? 2, semovi: num(o.regSemovi), saf: num(o.regSaf), apoyos: d.apoyos ?? 1, fila };
   }
+  // Con anotaciones de folios: el reporte usa exactamente esas cifras
+  if (d.manual) return { fila: d.manual.fila, np: d.manual.moradas, dig: d.manual.dig, otras: d.manual.verdes, oper: d.oper ?? 2, manual: true };
   return { ...live, fila, oper: d.oper ?? 2 };
 }
 let repOpen = {};   // reportes que el usuario abrió o cerró a mano
 function renderRep(all) {
   const live = cifras(all);
+  const ajLista = ajustesTot(DAY).lista;
   const n = now(), m = n.getHours() * 60 + n.getMinutes();
   const ests = REPORTES.map(estadoReporte);
   // Solo el siguiente reporte va abierto: el que toca ahora, si no el atrasado, si no el próximo
@@ -1538,7 +1598,10 @@ function renderRep(all) {
   $("#repBox").innerHTML = REPORTES.map((r, i) => {
     const d = (DAY.rep || {})[r.k] || {}, est = ests[i];
     const vals = repVals(r, d, live);
-    const open = repOpen[r.k] ?? (r.k === foco);
+    const enConc = conc && conc.k === r.k && !d.enviado;
+    const open = enConc || (repOpen[r.k] ?? (r.k === foco));
+    const tag = vals.manual ? `<small class="man-tag">✍️ de anotaciones</small>` : "";
+    const rv = (v, auto = true) => `<span class="rv"><b class="${auto && !vals.manual ? "auto" : ""}">${v ?? "—"}</b>${tag}</span>`;
     const inp = (rf, val, ph = "") => d.enviado
       ? `<b>${val ?? "—"}</b>`
       : `<input class="in" inputmode="numeric" data-rk="${r.k}" data-rf="${rf}" value="${val ?? ""}"${ph ? ` placeholder="${ph}"` : ""}>`;
@@ -1550,16 +1613,24 @@ function renderRep(all) {
          <div class="rl"><span>Citas SAF</span><b class="auto">${vals.saf ?? 0}</b></div>
          <div class="rl"><span>Número de apoyos</span>${inp("apoyos", vals.apoyos)}</div>
          <div class="rl"><span>Total de personas en fila${filaSrc}</span>${inp("fila", vals.fila, "?")}</div>`
-      : `<div class="rl"><span>Número de personas en fila${filaSrc}</span>${inp("fila", vals.fila, "?")}</div>
+      : `<div class="rl"><span>Número de personas en fila${vals.manual ? "" : filaSrc}</span>${vals.manual ? rv(vals.fila, false) : inp("fila", vals.fila, "?")}</div>
          <div class="rl"><span>Número de operadores en turno</span>${inp("oper", vals.oper)}</div>
-         <div class="rl"><span>Número de licencias emitidas Nueva Permanente <small class="msg" style="display:inline">(NP + Rep. NP + DNP)</small></span><b class="auto">${vals.np}</b></div>
-         <div class="rl"><span>Número de Impresión de Digitales a Físicas <small class="msg" style="display:inline">(DNP, ya incluido arriba)</small></span><b class="auto">${vals.dig}</b></div>
-         <div class="rl"><span>Otras licencias emitidas</span><b class="auto">${vals.otras}</b></div>`;
+         <div class="rl"><span>Número de licencias emitidas Nueva Permanente <small class="msg" style="display:inline">(NP + Rep. NP + DNP)</small></span>${rv(vals.np)}</div>
+         <div class="rl"><span>Número de Impresión de Digitales a Físicas <small class="msg" style="display:inline">(DNP, ya incluido arriba)</small></span>${rv(vals.dig)}</div>
+         <div class="rl"><span>Otras licencias emitidas</span>${rv(vals.otras)}</div>`;
+    // ajustes que salieron de este reporte
+    const ajs = ajLista.filter(a => a.k === r.k);
+    const ajHTML = ajs.length ? `<div class="aj-list">${ajs.map(a => `<div class="aj-it"><span>${ajTexto(a)}</span><button class="mini" data-quitar-aj="${a.id}">${quitarAjPend === a.id ? "¿Quitar? Toca otra vez" : "Quitar"}</button></div>`).join("")}</div>` : "";
+    const concHTML = r.k === "9" || d.enviado ? ""
+      : enConc ? concFormHTML()
+      : `<button class="mini conc-btn" data-conc-abrir="${r.k}">✍️ ${d.manual ? "Volver a capturar" : "Capturar"} con mis anotaciones</button>`;
     const status = est === "enviado" ? `✔ Enviado ${hhmm(d.enviado.t)} por ${ROLES[d.enviado.por] || ""}`
-      : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${r.h - 1}:${60 - AVISO_MIN}` : "⚠️ Sin enviar";
+      : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${fmtMin(r.h * 60 - AVISO_MIN)}` : "⚠️ Sin enviar";
     return `<details class="rbox ${est === "activo" ? "activo" : est === "enviado" ? "enviado" : ""}" data-k="${r.k}" ${open ? "open" : ""}>
-      <summary><span>Reporte ${r.label}</span><small>${status}</small></summary>
+      <summary><span>${repTitulo(r)}${r.k === "cierre" ? " · 8:30 pm" : ""}</span><small>${status}</small></summary>
       ${rows}
+      ${concHTML}
+      ${ajHTML}
       <div class="rbtns">
         <button class="mini" data-copiar="${r.k}">Copiar mensaje</button>
         ${d.enviado ? `<button class="mini" data-reabrir="${r.k}">Corregir</button>` : `<button class="mini ok" data-enviar="${r.k}">Marcar como enviado</button>`}
@@ -1576,9 +1647,10 @@ function renderRep(all) {
       ? "Operadores, citas SEMOVI, citas SAF, apoyos y personas en fila."
       : "Personas en fila, operadores, NP, digitales NP y otras.";
     av.className = "aviso pend";
-    av.innerHTML = `<span>⏰ Reporte de las ${act.label}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. ${det}</span>${TAB === "rep" ? "" : `<button class="mini" data-ir>Ver reporte</button>`}`;
+    av.innerHTML = `<span>⏰ ${act.k === "cierre" ? "Cierre del día (8:30 pm)" : `Reporte de las ${act.label}`}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. ${det}</span>${TAB === "rep" ? "" : `<button class="mini" data-ir>Ver reporte</button>`}`;
     if (!sonado[act.k]) { sonado[act.k] = 1; Corte.lsSet(`corte-sonado-${FECHA}`, sonado); beep(); }
   } else av.className = "aviso hidden";
+  if (conc) updateConc();
 }
 $("#repBox").addEventListener("click", e => {
   const sm = e.target.closest("details.rbox > summary");
@@ -1606,6 +1678,261 @@ document.addEventListener("click", async e => {
   } else if (b.dataset.reabrir) {
     if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "¿Corregir? Toca otra vez"; setTimeout(() => render(), 3500); return; }
     await store.set(FECHA, `rep/${k}/enviado`, null);
+  }
+});
+
+/* =====================================================================
+   ANOTACIONES DE FOLIOS: el reporte usa los totales del papel y la
+   diferencia contra lo marcado se guarda como ajuste (sin tocar casillas)
+   ===================================================================== */
+const VERDES_TR = ["NA", "RA", "RepA", "D3", "P", "RepP", "RepPerm"];
+const HORA_AJ_DEF = { "12": 11, "15": 14, "18": 17, cierre: 20 };   // hora anterior al reporte
+const trNom = c => c === "NP" ? "NP" : c === "RepNP" ? "Rep. NP" : c === "DNP" ? "Digital NP" : (TR[c] || {}).n || c;
+const escA = v => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const esNumero = v => /^\d+$/.test(String(v ?? "").trim());
+let conc = null;            // formulario abierto: { k, fila, moradas, dig, verdes, np, va, Habs, h, key }
+let quitarAjPend = null, quitarAjT = null;
+
+// «+3 NP, +1 RA · 2H/2M · 11:00 · Luis 12:04»
+function ajTexto(a) {
+  const trs = TR_CODIGOS.filter(c => Number((a.tr || {})[c])).map(c => `${fmtS(Number(a.tr[c]))} ${c}`).join(", ") || "sin cambio de trámite";
+  return `${trs} · ${fmtS(Number(a.H) || 0)}H/${fmtS(Number(a.M) || 0)}M · ${a.h}:00 · ${ROLES[a.por] || a.por || ""} ${a.t ? hhmm(a.t) : ""}`.trim();
+}
+// Lo que registró la página: casillas + todos los ajustes anteriores (así nunca se suma dos veces)
+function concBase() {
+  const all = marks(DAY), aj = ajustesTot(DAY);
+  const tr = Object.fromEntries(TR_CODIGOS.map(c => [c, all.filter(x => x.tr === c).length + aj.tr[c]]));
+  return {
+    tr,
+    pM: tr.NP + tr.RepNP + tr.DNP, pD: tr.DNP, pV: VERDES_TR.reduce((s, c) => s + tr[c], 0),
+    hp: h => {
+      const m = all.filter(x => x.h === h), ph = aj.porHora[h] || { H: 0, M: 0 };
+      return { H: m.filter(x => x.p[0] === "H").length + ph.H, M: m.filter(x => x.p[0] === "M").length + ph.M };
+    }
+  };
+}
+const horasAjuste = () => HORAS.filter(h => h <= curHour());   // de 9 a 20, ya pasadas o en curso
+function abrirConc(k) {
+  const b = concBase(), d = (DAY.rep || {})[k] || {};
+  const fila = d.manual ? d.manual.fila : (d.fila ?? (DAY.proy && DAY.proy.fila ? DAY.proy.fila.v : ""));
+  const ops = horasAjuste(), def = HORA_AJ_DEF[k];
+  conc = { k, fila: fila ?? "", moradas: String(b.pM), dig: String(b.pD), verdes: String(b.pV), np: null, va: {}, Habs: null,
+           h: ops.includes(def) ? def : ops[ops.length - 1] ?? null, key: "" };
+  repOpen[k] = true;
+  render();
+}
+function concCalc() {
+  const c = conc, b = concBase();
+  const errs = [];
+  [["fila", "Personas en fila"], ["moradas", "Total de micas moradas"], ["dig", "Digitales a físicas"], ["verdes", "Total de micas verdes"]]
+    .forEach(([f, l]) => { if (!esNumero(c[f])) errs.push(`${l}: escribe un número (0 o más).`); });
+  const M = num(c.moradas), D = num(c.dig), V = num(c.verdes);
+  if (esNumero(c.moradas) && esNumero(c.dig) && D > M) errs.push("Las digitales a físicas (DNP) no pueden ser más que el total de micas moradas.");
+  const dM = M - b.pM, dD = D - b.pD, dV = V - b.pV, R = dM - dD, dT = dM + dV;
+  const x = { b, errs, M, D, V, dM, dD, dV, R, dT, hay: dM !== 0 || dD !== 0 || dV !== 0, ready: false };
+  if (errs.length) return x;
+  // si cambian las diferencias, se reinicia el reparto
+  const key = `${dM}|${dD}|${dV}`;
+  if (c.key !== key) { c.key = key; c.np = null; c.va = {}; c.Habs = null; }
+  // Moradas: ΔD va sola a DNP; el resto (R) entre NP y Rep. NP (por omisión todo a NP)
+  x.npLo = R >= 0 ? 0 : Math.max(R, -b.tr.NP);
+  x.npHi = R >= 0 ? R : Math.min(0, R + b.tr.RepNP);
+  x.npOk = x.npLo <= x.npHi;
+  if (c.np == null) c.np = R >= 0 ? R : x.npLo;
+  if (x.npOk) c.np = Math.min(x.npHi, Math.max(x.npLo, c.np));
+  x.np = c.np; x.repnp = R - c.np;
+  // Verdes: repartir |ΔV| entre los 7 tipos
+  for (const k of VERDES_TR) c.va[k] = c.va[k] || 0;
+  x.vaSum = VERDES_TR.reduce((s, k) => s + c.va[k], 0);
+  x.faltan = dV - x.vaSum;
+  // Hombres / mujeres (en positivo; el signo lo da Δ)
+  x.horas = horasAjuste();
+  x.hOk = dT === 0 || (c.h != null && x.horas.includes(c.h));
+  const abs = Math.abs(dT);
+  if (dT === 0) { x.Hlo = x.Hhi = 0; x.Hok = true; }
+  else if (dT > 0) { x.Hlo = 0; x.Hhi = abs; }
+  else { const hp = b.hp(c.h); x.Hlo = Math.max(0, abs - hp.M); x.Hhi = Math.min(abs, hp.H); x.hp = hp; }
+  if (dT !== 0) x.Hok = x.Hlo <= x.Hhi && c.Habs != null && c.Habs >= x.Hlo && c.Habs <= x.Hhi;
+  x.Habs = dT === 0 ? 0 : c.Habs;
+  x.ready = !x.hay || (x.npOk && x.faltan === 0 && x.Hok && x.hOk);
+  return x;
+}
+function concFormHTML() {
+  const c = conc;
+  const fld = (f, lbl, sub, difId) => `<div class="fld-row conc-f"><div class="fld-l"><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ""}${difId ? `<small class="conc-dif" id="${difId}"></small>` : ""}</div>
+      <input class="in" inputmode="numeric" data-cf="${f}" value="${escA(c[f])}" aria-label="${lbl}"></div>`;
+  return `<div class="conc" id="conc">
+    <div class="conc-t">✍️ Capturar con mis anotaciones</div>
+    <div class="msg" style="margin:0 0 10px">Escribe los totales de tu control de folios. Lo que no coincida con la página se guarda como ajuste: las casillas no se tocan.</div>
+    ${fld("fila", "Personas en fila")}
+    ${fld("moradas", "Total de micas moradas", "licencias Nueva Permanente, incluye digitales NP", "cdM")}
+    ${fld("dig", "De ellas, digitales a físicas (DNP)", "", "cdD")}
+    ${fld("verdes", "Total de micas verdes", "otras licencias", "cdV")}
+    <div class="hint" id="concErr"></div>
+    <div id="concDyn"></div>
+    <div class="conc-blk hidden" id="concHRow">
+      <h4 id="concHLbl"></h4>
+      <div class="conc-row"><span class="nm">Hombres<small id="concHRango"></small></span>
+        <div class="step"><button data-cs="H" data-d="-1" aria-label="Menos hombres">−</button><input class="in" inputmode="numeric" data-cf="Habs" id="concH" placeholder="?"><button data-cs="H" data-d="1" aria-label="Más hombres">+</button></div></div>
+      <div class="conc-row"><span class="nm">Mujeres<small>se calculan solas</small></span><span class="val" id="concMuj">—</span></div>
+    </div>
+    <div class="conc-blk hidden" id="concHoraRow">
+      <div class="conc-row"><span class="nm"><b>Hora a la que se asigna</b><small>en el Corte Final (afluencia por hora)</small></span><select class="in" data-cf="h" id="concHora"></select></div>
+    </div>
+    <div class="conc-res" id="concRes"></div>
+    <div class="rbtns"><button class="mini" data-conc-cerrar>Cancelar</button><button class="mini ok" data-conc-guardar id="concSave">Guardar y usar en el reporte</button></div>
+  </div>`;
+}
+function updateConc() {
+  if (!conc || !$("#conc")) return;
+  const c = conc, x = concCalc(), ok = !x.errs.length;
+  const dif = (id, page, d) => { const el = $("#" + id); if (!el) return; el.textContent = `Página: ${page} · diferencia ${ok ? (d ? fmtS(d) : "0") : "—"}`; el.classList.toggle("ok", ok && !d); };
+  dif("cdM", x.b.pM, x.dM); dif("cdD", x.b.pD, x.dD); dif("cdV", x.b.pV, x.dV);
+  $("#concErr").textContent = x.errs.join(" ");
+
+  // --- Cuadrar la diferencia (solo botones: se puede redibujar sin perder lo escrito)
+  let dyn = "";
+  if (ok && x.hay) {
+    const stepB = (cs, d, dis, extra = "") => `<button data-cs="${cs}" data-d="${d}" ${extra} ${dis ? "disabled" : ""} aria-label="${d > 0 ? "Más" : "Menos"}">${d > 0 ? "+" : "−"}</button>`;
+    dyn += `<div class="conc-blk"><h4>Cuadrar la diferencia</h4><div class="msg" style="margin:0">Todos los pasos son obligatorios.</div></div>`;
+    if (x.dM !== 0 || x.dD !== 0) {
+      dyn += `<div class="conc-blk"><h4>Moradas: diferencia ${fmtS(x.dM)}</h4>`;
+      if (x.dD !== 0) dyn += `<div class="conc-row"><span class="nm">Digital NP (DNP)<small>se asigna sola</small></span><span class="val">${fmtS(x.dD)}</span></div>`;
+      if (x.R !== 0) {
+        dyn += `<div class="msg" style="margin:6px 0 2px">${x.R > 0 ? `Reparte ${x.R} entre NP y Rep. NP` : `Quita ${-x.R} entre NP y Rep. NP`} (por omisión, todo a NP).</div>`;
+        if (!x.npOk) dyn += `<div class="hint">No hay suficientes NP y Rep. NP en la página para quitar ${-x.R}.</div>`;
+        else dyn += `<div class="conc-row"><span class="nm">Nueva permanente (NP)${x.R < 0 ? `<small>hay ${x.b.tr.NP}</small>` : ""}</span><div class="step">${stepB("np", -1, x.np <= x.npLo)}<span class="val">${fmtS(x.np)}</span>${stepB("np", 1, x.np >= x.npHi)}</div></div>
+          <div class="conc-row"><span class="nm">Rep. nueva perm. (Rep. NP)${x.R < 0 ? `<small>hay ${x.b.tr.RepNP}</small>` : ""}</span><div class="step">${stepB("np", -1, x.np >= x.npHi, 'data-rep="1"')}<span class="val">${fmtS(x.repnp)}</span>${stepB("np", 1, x.np <= x.npLo, 'data-rep="1"')}</div></div>`;
+      }
+      dyn += `</div>`;
+    }
+    if (x.dV !== 0) {
+      const f = Math.abs(x.faltan);
+      dyn += `<div class="conc-blk"><h4>Verdes: ${x.dV > 0 ? `reparte ${x.dV}` : `quita ${-x.dV}`} entre los tipos</h4>
+        <div class="conc-cnt ${f === 0 ? "ok" : ""}">${f === 0 ? "✔ Todo asignado" : `Faltan por asignar: ${f}`}</div>`;
+      for (const k of VERDES_TR) {
+        const v = c.va[k], av = x.b.tr[k];
+        const masDis = x.dV > 0 ? x.faltan <= 0 : v >= 0;
+        const menosDis = x.dV > 0 ? v <= 0 : (x.faltan >= 0 || v <= -av);
+        dyn += `<div class="conc-row"><span class="nm">${TR[k].n}${x.dV < 0 ? `<small>hay ${av}</small>` : ""}</span><div class="step">${stepB("va", -1, menosDis, `data-tc="${k}"`)}<span class="val">${v ? fmtS(v) : "0"}</span>${stepB("va", 1, masDis, `data-tc="${k}"`)}</div></div>`;
+      }
+      dyn += `</div>`;
+    }
+  }
+  $("#concDyn").innerHTML = dyn;
+
+  // --- Hombres y mujeres
+  const showH = ok && x.hay && x.dT !== 0;
+  $("#concHRow").classList.toggle("hidden", !showH);
+  if (showH) {
+    const abs = Math.abs(x.dT);
+    $("#concHLbl").textContent = x.dT > 0 ? `De estas ${abs} licencias, ¿cuántos hombres?` : `Se quitan ${abs} licencias: ¿cuántos son hombres?`;
+    $("#concHRango").textContent = x.Hlo <= x.Hhi ? (x.Hlo === x.Hhi ? `debe ser ${x.Hlo}` : `de ${x.Hlo} a ${x.Hhi}`) : `no alcanzan las personas de las ${c.h}:00`;
+    const hi = $("#concH");
+    if (document.activeElement !== hi) hi.value = c.Habs ?? "";
+    $("#concMuj").textContent = c.Habs != null && x.Hok ? String(abs - c.Habs) : "—";
+    $$('#concHRow [data-cs="H"]').forEach(bt => { bt.disabled = x.Hlo > x.Hhi; });
+  }
+  // --- Hora
+  const showHora = ok && x.hay && x.dT !== 0;
+  $("#concHoraRow").classList.toggle("hidden", !showHora);
+  const sel = $("#concHora");
+  if (showHora && document.activeElement !== sel) {
+    sel.innerHTML = x.horas.length ? x.horas.map(h => `<option value="${h}" ${h === c.h ? "selected" : ""}>${h}:00</option>`).join("") : `<option value="">Aún no hay horas</option>`;
+  }
+  // --- Resumen
+  let res = "";
+  if (ok && !x.hay) res = "Sin diferencia: el reporte usará tus cifras (coinciden con la página).";
+  else if (ok) {
+    const parts = [];
+    if (x.dD) parts.push(`${fmtS(x.dD)} Digital NP`);
+    if (x.np) parts.push(`${fmtS(x.np)} NP`);
+    if (x.repnp) parts.push(`${fmtS(x.repnp)} Rep. NP`);
+    for (const k of VERDES_TR) if (c.va[k]) parts.push(`${fmtS(c.va[k])} ${TR[k].n}`);
+    const hm = x.dT === 0 ? "sin cambio de personas" : (x.Hok ? `${fmtS(Math.sign(x.dT) * x.Habs)} H / ${fmtS(Math.sign(x.dT) * (Math.abs(x.dT) - x.Habs))} M a las ${c.h}:00` : "falta indicar hombres y mujeres");
+    res = `${x.dT >= 0 ? "Se agregarán" : "Se ajustará"}: ${parts.join(" · ") || "—"} · ${hm}`;
+    if (!x.ready) res += x.faltan !== 0 ? ` · faltan ${Math.abs(x.faltan)} verdes por asignar` : "";
+  }
+  $("#concRes").textContent = res;
+  $("#concRes").classList.toggle("hidden", !res);
+  $("#concSave").disabled = !ok || !x.ready || (x.hay && x.dT !== 0 && !x.horas.length);
+}
+async function guardarConc() {
+  const x = concCalc();
+  if (x.errs.length || !x.ready) return updateConc();
+  const c = conc, k = c.k, t = Date.now(), por = role || "";
+  const manual = { fila: num(c.fila), moradas: x.M, dig: x.D, verdes: x.V, t, por };
+  let aj = null;
+  if (x.hay) {
+    const tr = {};
+    const add = (code, v) => { if (v) tr[code] = (tr[code] || 0) + v; };
+    add("DNP", x.dD); add("NP", x.np); add("RepNP", x.repnp);
+    VERDES_TR.forEach(v => add(v, c.va[v]));
+    const sg = Math.sign(x.dT), Habs = x.dT === 0 ? 0 : c.Habs;
+    aj = { k, h: c.h ?? HORA_AJ_DEF[k], tr, H: sg * Habs || 0, M: sg * (Math.abs(x.dT) - Habs) || 0, t, por };
+  }
+  conc = null;
+  const n = aj ? Object.values(aj.tr).reduce((a, v) => a + v, 0) : 0;
+  toast(`Reporte con tus anotaciones guardado${aj ? (n ? ` · ajuste de ${fmtS(n)} aplicado al Corte Final` : " · reclasificación aplicada al Corte Final") : ""}`);
+  const ops = [store.set(FECHA, `rep/${k}/manual`, manual), store.set(FECHA, "proy/fila", { v: manual.fila, t, por })];
+  if (aj) ops.push(store.push(FECHA, "ajustes", aj), store.push(FECHA, "auditoria", { t, por, accion: "ajuste", ajuste: aj }));
+  render();
+  await Promise.all(ops);
+}
+async function quitarAjuste(id) {
+  const a = (DAY.ajustes || {})[id];
+  quitarAjPend = null; clearTimeout(quitarAjT);
+  if (!a) return render();
+  const t = Date.now(), por = role || "";
+  toast("Ajuste quitado: los totales vuelven a como estaban.");
+  const ops = [store.remove(FECHA, `ajustes/${id}`), store.push(FECHA, "auditoria", { t, por, accion: "quitar-ajuste", ajuste: a })];
+  // el reporte deja de usar esas anotaciones (si aún no se envió)
+  if (a.k && !(((DAY.rep || {})[a.k] || {}).enviado)) ops.push(store.remove(FECHA, `rep/${a.k}/manual`));
+  await Promise.all(ops);
+}
+// Eventos del formulario
+$("#repBox").addEventListener("input", e => {
+  const f = e.target.dataset && e.target.dataset.cf; if (!f || !conc) return;
+  if (f === "Habs") conc.Habs = esNumero(e.target.value) ? num(e.target.value) : null;
+  else if (f === "h") conc.h = e.target.value === "" ? null : Number(e.target.value);   // el selector dispara «input» antes que «change»
+  else conc[f] = e.target.value;
+  updateConc();
+});
+$("#repBox").addEventListener("change", e => {
+  if (!conc || !e.target.dataset || e.target.dataset.cf !== "h") return;
+  conc.h = e.target.value === "" ? null : Number(e.target.value);
+  updateConc();
+});
+$("#repBox").addEventListener("click", e => {
+  const ab = e.target.closest("[data-conc-abrir]");
+  if (ab) return abrirConc(ab.dataset.concAbrir);
+  if (e.target.closest("[data-conc-cerrar]")) { conc = null; return render(); }
+  if (e.target.closest("[data-conc-guardar]")) return guardarConc();
+  const qa = e.target.closest("[data-quitar-aj]");
+  if (qa) {
+    const id = qa.dataset.quitarAj;
+    if (quitarAjPend !== id) {
+      quitarAjPend = id; clearTimeout(quitarAjT);
+      quitarAjT = setTimeout(() => { quitarAjPend = null; render(); }, 3500);
+      return render();
+    }
+    return quitarAjuste(id);
+  }
+  const st = e.target.closest("[data-cs]");
+  if (st && conc && !st.disabled) {
+    const x = concCalc(), d = Number(st.dataset.d);
+    if (st.dataset.cs === "np" && x.npOk) {
+      const delta = st.dataset.rep ? -d : d;   // en la fila de Rep. NP, «+» suma a Rep. NP (resta a NP)
+      conc.np = Math.min(x.npHi, Math.max(x.npLo, conc.np + delta));
+    } else if (st.dataset.cs === "va") {
+      const k = st.dataset.tc, v = conc.va[k] + d;
+      const okV = x.dV > 0 ? (v >= 0 && (d < 0 || x.faltan > 0)) : (v <= 0 && v >= -x.b.tr[k] && (d > 0 || x.faltan < 0));
+      if (okV) conc.va[k] = v;
+    } else if (st.dataset.cs === "H" && x.Hlo <= x.Hhi) {
+      const base = conc.Habs == null ? (d > 0 ? x.Hlo - 1 : x.Hhi + 1) : conc.Habs;
+      conc.Habs = Math.min(x.Hhi, Math.max(x.Hlo, base + d));
+    }
+    updateConc();
   }
 });
 

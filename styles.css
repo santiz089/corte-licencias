@@ -739,3 +739,30 @@ h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; col
     .hoja { margin: 10px 8px 90px; padding: 14px 12px; }
     .sidebar-btn { padding: 8px 12px; font-size: 0.82rem; }
 }
+
+
+/* =========================================================
+   MODO EDICIÓN (botón «✏️ Editar» del indicador)
+   Campos de la captura desbloqueados y correcciones en naranja
+   ========================================================= */
+@media screen {
+    .sync-badge button { border: 1px solid var(--glass-border); background: rgba(255,255,255,0.08); color: var(--texto-principal); font-weight: 800; border-radius: 999px; padding: 5px 10px; cursor: pointer; font-family: inherit; font-size: inherit; min-height: 30px; }
+    .sync-badge .sync-edit.activo { background: var(--accent-orange); border-color: var(--accent-orange); color: #1f1000; }
+    .sync-badge .sync-rest { color: var(--accent-orange); border-color: color-mix(in srgb, var(--accent-orange) 60%, transparent); }
+    .sync-badge .sync-corr { color: var(--accent-orange); font-weight: 700; }
+    .sync-badge [hidden] { display: none !important; }
+    .edit-hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 600; max-width: min(640px, calc(100vw - 20px)); background: rgba(31,16,0,0.94); border: 1px solid var(--accent-orange); color: #ffd9b3; border-radius: 12px; padding: 8px 14px; font-size: 0.78rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+    .edit-hint[hidden] { display: none; }
+    /* campos de la captura en modo edición: se pueden tocar */
+    body.modo-edicion .auto-captura { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-orange) 55%, transparent), inset 0 2px 5px rgba(0,0,0,0.25) !important; pointer-events: auto; cursor: text; }
+    /* corregido a mano (se ve aunque no esté en modo edición) */
+    .auto-captura.corregido, body.modo-edicion .auto-captura.corregido { box-shadow: 0 0 0 2px var(--accent-orange), 0 0 12px color-mix(in srgb, var(--accent-orange) 45%, transparent) !important; color: #ffd9b3; }
+}
+@media screen and (max-width: 900px) {
+    .sync-badge { flex-wrap: wrap; justify-content: flex-end; }
+    .sync-badge button, .sync-badge a { min-height: 44px; padding: 6px 12px; display: inline-flex; align-items: center; }
+    .edit-hint { bottom: 60px; font-size: 0.74rem; }
+}
+@media print {
+    .edit-hint { display: none !important; }
+}
