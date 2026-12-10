@@ -367,6 +367,10 @@
   .aj-list{margin-top:10px;display:grid;gap:6px}
   .aj-it{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:8px 10px;border:1px solid rgba(255,194,46,.4);border-radius:10px;background:rgba(255,194,46,.06)}
   .aj-it span{min-width:0;overflow-wrap:anywhere}
+  .rl.rl-nota{margin-top:6px;padding-top:10px;border-top:1px solid var(--line);border-bottom:0}
+  .conf-btn{width:100%;margin-top:10px}
+  .conf-btn:disabled{opacity:.45;cursor:not-allowed}
+  .conf-ok{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(23,232,164,.5);background:rgba(23,232,164,.08);color:var(--verde);font-weight:700;font-size:13.5px}
 
   /* ----- Ajustes para celular ----- */
   @media(max-width:760px){
@@ -968,7 +972,7 @@ function chartSVG(d, theme = "dark", W = 900, H = 380) {
   }
   // cortes enviados (rombos: 12:00, 15:00 y 18:00)
   for (const r of REPORTES) {
-    if (r.k === "9" || r.k === "cierre") continue;
+    if (!["12", "15", "18"].includes(r.k)) continue;
     const e = ((DAY.rep || {})[r.k] || {}).enviado; if (!e || !e.cifras) continue;
     const v = (e.cifras.np || 0) + (e.cifras.otras || 0), cx = X(r.h * 60), cy = Y(v);   // dig ya está dentro de np
     s += `<path d="M${cx} ${cy - 8} L${cx + 8} ${cy} L${cx} ${cy + 8} L${cx - 8} ${cy} Z" fill="none" stroke="${C.rep}" stroke-width="1.6" data-tip="Corte ${r.label} enviado · ${v} (NP ${e.cifras.np} · de ellas dig ${e.cifras.dig} · otras ${e.cifras.otras}) · fila ${e.cifras.fila ?? "—"}"/>`;
@@ -1522,9 +1526,12 @@ const REPORTES = [
   { k: "12", h: 12, label: "12:00 pm" },
   { k: "15", h: 15, label: "3:00 pm" },
   { k: "18", h: 18, label: "6:00 pm" },
-  { k: "cierre", h: 20.5, label: "8:30 pm (cierre)" }
+  { k: "cierre", h: 20.5, label: "8:30 pm (cierre)" },
+  { k: "citas", h: 20 + 50 / 60, label: "8:50 pm" }   // citas SEMOVI, Digitales NP y canceladas (se confirman desde las 8:45)
 ];
 const repTitulo = r => r.k === "cierre" ? "Cierre del día" : `Reporte ${r.label}`;
+const repMin = r => Math.round(r.h * 60);           // minuto del día del reporte (8:50 pm = 1250)
+const CONFIRMA_MIN = 20 * 60 + 45;                  // el reporte de 8:50 se confirma desde las 8:45 pm
 const AVISO_MIN = 10; // minutos antes
 function cifras(all, aj = ajustesTot(DAY)) {
   // casillas + ajustes por anotaciones
@@ -1536,13 +1543,22 @@ function cifras(all, aj = ajustesTot(DAY)) {
   };
 }
 function textoReporte(r, d) {
-  if (r.k === "9") {
-    return `Reporte ${r.label} · Tesorería Express Félix Cuevas\n` +
-      `Número de operadores en el turno: ${d.oper ?? "—"}\n` +
-      `Citas SEMOVI: ${d.semovi ?? 0}\n` +
-      `Citas SAF: ${d.saf ?? 0}\n` +
-      `Número de apoyos: ${d.apoyos ?? "—"}\n` +
-      `Total de personas en fila: ${d.fila ?? "—"}`;
+  if (r.k === "9") {   // «Se entregaron» no va en el mensaje a superiores
+    return `Félix Cuevas\n` +
+      `-Número de operadores en el turno: ${d.oper ?? "—"}\n` +
+      `-Citas SEMOVI: ${d.semovi ?? 0}\n` +
+      `-Citas SAF: ${d.saf ?? 0}\n` +
+      `-Número de apoyos: ${d.apoyos ?? "—"}\n` +
+      `-Total de personas en fila: ${d.fila ?? "—"}\n` +
+      `-Número de turnos que se consideran dar hoy: ${d.turnos ?? "—"}`;
+  }
+  if (r.k === "citas") {
+    return `Félix Cuevas\n` +
+      `-Citas SEMOVI registradas: ${d.semReg ?? "—"}\n` +
+      `-Citas SEMOVI atendidas: ${d.semAt ?? "—"}\n` +
+      `-Digitales Nueva Permanente: ${d.dnp ?? "—"}\n` +
+      `-Micas canceladas moradas: ${d.cancM ?? "—"}\n` +
+      `-Micas canceladas verdes: ${d.cancV ?? "—"}`;
   }
   return `${repTitulo(r)} · Tesorería Express Félix Cuevas\n` +
     `Número de personas en fila: ${d.fila ?? "—"}\n` +
@@ -1552,7 +1568,7 @@ function textoReporte(r, d) {
     `Otras licencias emitidas: ${d.otras}`;
 }
 function estadoReporte(r) {
-  const n = now(), m = n.getHours() * 60 + n.getMinutes(), t = r.h * 60;
+  const n = now(), m = n.getHours() * 60 + n.getMinutes(), t = repMin(r);
   const env = ((DAY.rep || {})[r.k] || {}).enviado;
   if (env) return "enviado";
   if (m >= t - AVISO_MIN && m < t + 60) return "activo";   // de 10 min antes hasta 1 h después
@@ -1579,11 +1595,30 @@ function repVals(r, d, live) {
   const fila = d.fila ?? (DAY.proy && DAY.proy.fila ? DAY.proy.fila.v : undefined);
   if (r.k === "9") {
     const o = DAY.ofi || {};
-    return { oper: d.oper ?? 2, semovi: num(o.regSemovi), saf: num(o.regSaf), apoyos: d.apoyos ?? 1, fila };
+    return { oper: d.oper ?? 2, semovi: num(o.regSemovi), saf: num(o.regSaf), apoyos: d.apoyos ?? 0, fila, turnos: d.turnos ?? undefined };
+  }
+  if (r.k === "citas") {
+    // confirmados (desde las 8:45) o, mientras tanto, preliminares de la página
+    if (d.conf) return { semReg: d.conf.semReg, semAt: d.conf.semAt, dnp: d.conf.dnp, cancM: d.conf.cancM, cancV: d.conf.cancV, conf: true };
+    const L = citasLive();
+    return { semReg: d.semReg ?? L.semReg, semAt: d.semAt ?? undefined, dnp: L.dnp, cancM: L.cancM, cancV: L.cancV, conf: false };
   }
   // Con anotaciones de folios: el reporte usa exactamente esas cifras
   if (d.manual) return { fila: d.manual.fila, np: d.manual.moradas, dig: d.manual.dig, otras: d.manual.verdes, oper: d.oper ?? 2, manual: true };
   return { ...live, fila, oper: d.oper ?? 2 };
+}
+// Totales para el reporte de 8:50: casillas + ajustes, o la corrección hecha en Final.html («✏️ Editar»), que manda
+function citasLive() {
+  const corr = DAY.corr || {}, all = marks(DAY), aj = ajustesTot(DAY), o = DAY.ofi || {};
+  const canc = Object.values(DAY.canc || {});
+  const pick = (k, v) => corr[k] != null && corr[k] !== "" ? num(corr[k]) : v;
+  return {
+    semReg: pick("m4-citas-reg", num(o.regSemovi)),
+    semAtPag: pick("m4-citas-atendidas", Object.values(o.llegadas || {}).filter(x => x.f === "semovi").length),
+    dnp: pick("m1-digitales-lila", Math.max(0, all.filter(x => x.tr === "DNP").length + aj.tr.DNP)),
+    cancM: pick("m1-lilas-canc", canc.filter(c => c.color === "morada").length),
+    cancV: pick("m1-verdes-canc", canc.filter(c => c.color === "verde").length)
+  };
 }
 let repOpen = {};   // reportes que el usuario abrió o cerró a mano
 function renderRep(all) {
@@ -1599,7 +1634,7 @@ function renderRep(all) {
     const d = (DAY.rep || {})[r.k] || {}, est = ests[i];
     const vals = repVals(r, d, live);
     const enConc = conc && conc.k === r.k && !d.enviado;
-    const open = enConc || (repOpen[r.k] ?? (r.k === foco));
+    const open = enConc || (repOpen[r.k] ?? (r.k === foco || est === "activo"));
     const tag = vals.manual ? `<small class="man-tag">✍️ de anotaciones</small>` : "";
     const rv = (v, auto = true) => `<span class="rv"><b class="${auto && !vals.manual ? "auto" : ""}">${v ?? "—"}</b>${tag}</span>`;
     const inp = (rf, val, ph = "") => d.enviado
@@ -1607,12 +1642,30 @@ function renderRep(all) {
       : `<input class="in" inputmode="numeric" data-rk="${r.k}" data-rf="${rf}" value="${val ?? ""}"${ph ? ` placeholder="${ph}"` : ""}>`;
     const filaSrc = !d.enviado && d.fila == null && pf
       ? `<small class="fila-src ${minPf > 45 ? "stale" : ""}">de Turnos · ${hhmm(pf.t)}${minPf > 45 ? " · ¿sigue igual?" : ""}</small>` : "";
+    const P = DAY.proy || {};
+    const entregadas = d.entregadas ?? P.turnosPlan;
+    const L = r.k === "citas" ? citasLive() : null;
+    const confOk = m >= CONFIRMA_MIN;
+    const difConf = (a, b) => d.conf && a !== b ? `<small class="fila-src stale">⚠️ la página ahora dice ${b}</small>` : "";
     const rows = r.k === "9"
       ? `<div class="rl"><span>Número de operadores en el turno</span>${inp("oper", vals.oper)}</div>
          <div class="rl"><span>Citas SEMOVI</span><b class="auto">${vals.semovi ?? 0}</b></div>
          <div class="rl"><span>Citas SAF</span><b class="auto">${vals.saf ?? 0}</b></div>
          <div class="rl"><span>Número de apoyos</span>${inp("apoyos", vals.apoyos)}</div>
-         <div class="rl"><span>Total de personas en fila${filaSrc}</span>${inp("fila", vals.fila, "?")}</div>`
+         <div class="rl"><span>Total de personas en fila${filaSrc}</span>${inp("fila", vals.fila, "?")}</div>
+         <div class="rl"><span>Número de turnos que se consideran dar hoy</span>${inp("turnos", vals.turnos, "?")}</div>
+         <div class="rl rl-nota"><span>Se entregaron<small class="fila-src">no va en el mensaje a superiores · actualiza «Fichas entregadas hasta el #» en Turnos</small></span>
+           <input class="in" inputmode="numeric" data-rk="9" data-rf="entregadas" value="${entregadas ?? ""}" placeholder="?"></div>`
+      : r.k === "citas"
+      ? `<div class="rl"><span>Citas SEMOVI registradas${!vals.conf && !d.enviado ? `<small class="fila-src">de la mañana: ${L.semReg}</small>` : ""}</span>${vals.conf || d.enviado ? `<b>${vals.semReg ?? "—"}</b>` : inp("semReg", vals.semReg, "?")}</div>
+         <div class="rl"><span>Citas SEMOVI atendidas${!vals.conf && !d.enviado ? `<small class="fila-src">se escribe a mano · la página cuenta ${L.semAtPag}</small>` : ""}</span>${vals.conf || d.enviado ? `<b>${vals.semAt ?? "—"}</b>` : inp("semAt", vals.semAt, "?")}</div>
+         <div class="rl"><span>Digitales Nueva Permanente${!vals.conf && !d.enviado ? `<small class="fila-src">preliminar hasta confirmar</small>` : difConf(vals.dnp, L.dnp)}</span><b class="${vals.conf ? "" : "auto"}">${vals.dnp}</b></div>
+         <div class="rl"><span>Micas canceladas moradas${!vals.conf && !d.enviado ? "" : difConf(vals.cancM, L.cancM)}</span><b class="${vals.conf ? "" : "auto"}">${vals.cancM}</b></div>
+         <div class="rl"><span>Micas canceladas verdes${!vals.conf && !d.enviado ? "" : difConf(vals.cancV, L.cancV)}</span><b class="${vals.conf ? "" : "auto"}">${vals.cancV}</b></div>
+         ${d.enviado ? "" : d.conf
+           ? `<div class="conf-ok">✔ Datos confirmados ${hhmm(d.conf.t)} por ${ROLES[d.conf.por] || d.conf.por || ""} · listos para enviar <button class="mini" data-desconfirmar="citas">${desconfPend ? "¿Corregir? Toca otra vez" : "Corregir"}</button></div>`
+           : `<div class="msg" style="margin:8px 0 0">Revisa que los totales del día estén correctos (Corte Final, anotaciones). Al confirmar, las citas SEMOVI también se actualizan en «Reporte Final» de Final.html.</div>
+              <button class="mini ok conf-btn" data-confirmar="citas" ${confOk ? "" : "disabled"}>${confOk ? "✔ Confirmar datos reales" : "Confirmar desde las 8:45 pm"}</button>`}`
       : `<div class="rl"><span>Número de personas en fila${vals.manual ? "" : filaSrc}</span>${vals.manual ? rv(vals.fila, false) : inp("fila", vals.fila, "?")}</div>
          <div class="rl"><span>Número de operadores en turno</span>${inp("oper", vals.oper)}</div>
          <div class="rl"><span>Número de licencias emitidas Nueva Permanente <small class="msg" style="display:inline">(NP + Rep. NP + DNP)</small></span>${rv(vals.np)}</div>
@@ -1621,11 +1674,11 @@ function renderRep(all) {
     // ajustes que salieron de este reporte
     const ajs = ajLista.filter(a => a.k === r.k);
     const ajHTML = ajs.length ? `<div class="aj-list">${ajs.map(a => `<div class="aj-it"><span>${ajTexto(a)}</span><button class="mini" data-quitar-aj="${a.id}">${quitarAjPend === a.id ? "¿Quitar? Toca otra vez" : "Quitar"}</button></div>`).join("")}</div>` : "";
-    const concHTML = r.k === "9" || d.enviado ? ""
+    const concHTML = r.k === "9" || r.k === "citas" || d.enviado ? ""
       : enConc ? concFormHTML()
       : `<button class="mini conc-btn" data-conc-abrir="${r.k}">✍️ ${d.manual ? "Volver a capturar" : "Capturar"} con mis anotaciones</button>`;
     const status = est === "enviado" ? `✔ Enviado ${hhmm(d.enviado.t)} por ${ROLES[d.enviado.por] || ""}`
-      : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${fmtMin(r.h * 60 - AVISO_MIN)}` : "⚠️ Sin enviar";
+      : est === "activo" ? "⏰ Ya toca enviarlo" : est === "pronto" ? `Aviso a las ${fmtMin(repMin(r) - AVISO_MIN)}` : "⚠️ Sin enviar";
     return `<details class="rbox ${est === "activo" ? "activo" : est === "enviado" ? "enviado" : ""}" data-k="${r.k}" ${open ? "open" : ""}>
       <summary><span>${repTitulo(r)}${r.k === "cierre" ? " · 8:30 pm" : ""}</span><small>${status}</small></summary>
       ${rows}
@@ -1638,17 +1691,22 @@ function renderRep(all) {
   }).join("");
 
   // Aviso arriba (solo con ventanilla elegida) y punto rojo en la pestaña
-  const act = REPORTES.find(r => estadoReporte(r) === "activo");
+  const acts = REPORTES.filter(r => estadoReporte(r) === "activo");
+  const act = acts[acts.length - 1];   // el más reciente; si hay dos pendientes se nombran ambos
   $("#repDot").classList.toggle("hidden", !act || TAB === "rep");
   const av = $("#aviso");
+  const nombre = r => r.k === "cierre" ? "Cierre del día (8:30 pm)" : `Reporte de las ${r.label}`;
   if (act && role) {
-    const faltan = act.h * 60 - m;
+    const faltan = repMin(act) - m;
     const det = act.k === "9"
-      ? "Operadores, citas SEMOVI, citas SAF, apoyos y personas en fila."
+      ? "Operadores, citas SEMOVI, citas SAF, apoyos, personas en fila y turnos a dar."
+      : act.k === "citas" ? "Citas SEMOVI registradas y atendidas, Digitales NP y micas canceladas (se confirman desde las 8:45 pm)."
       : "Personas en fila, operadores, NP, digitales NP y otras.";
+    const previos = acts.slice(0, -1);
     av.className = "aviso pend";
-    av.innerHTML = `<span>⏰ ${act.k === "cierre" ? "Cierre del día (8:30 pm)" : `Reporte de las ${act.label}`}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. ${det}</span>${TAB === "rep" ? "" : `<button class="mini" data-ir>Ver reporte</button>`}`;
-    if (!sonado[act.k]) { sonado[act.k] = 1; Corte.lsSet(`corte-sonado-${FECHA}`, sonado); beep(); }
+    av.innerHTML = `<span>⏰ ${nombre(act)}: ${faltan > 0 ? `faltan ${faltan} min` : "ya es la hora"}. ${det}${previos.length ? ` · También falta enviar: ${previos.map(nombre).join(" y ")}.` : ""}</span>${TAB === "rep" ? "" : `<button class="mini" data-ir>Ver reporte</button>`}`;
+    const nuevos = acts.filter(a => !sonado[a.k]);   // un solo pitido aunque se enciman dos reportes
+    if (nuevos.length) { nuevos.forEach(a => { sonado[a.k] = 1; }); Corte.lsSet(`corte-sonado-${FECHA}`, sonado); beep(); }
   } else av.className = "aviso hidden";
   if (conc) updateConc();
 }
@@ -1660,6 +1718,7 @@ document.addEventListener("change", e => {
   const i = e.target; if (!i.dataset || !i.dataset.rk) return;
   store.set(FECHA, `rep/${i.dataset.rk}/${i.dataset.rf}`, i.value === "" ? null : num(i.value));
   if (i.dataset.rf === "fila" && i.value !== "") store.set(FECHA, "proy/fila", { v: num(i.value), t: Date.now(), por: role || "" });
+  if (i.dataset.rf === "entregadas") store.set(FECHA, "proy/turnosPlan", i.value === "" ? null : num(i.value));
 });
 document.addEventListener("click", async e => {
   // Reportes
@@ -1669,15 +1728,52 @@ document.addEventListener("click", async e => {
   const d = (DAY.rep || {})[k] || {};
   const vals = repVals(r, d, cifras(marks(DAY)));
   if (b.dataset.copiar) {
+    if (k === "citas" && !vals.conf && !d.enviado) { b.textContent = "Primero confirma (8:45 pm)"; setTimeout(() => render(), 1800); return; }
     const txt = textoReporte(r, vals); let ok = false;
     try { await navigator.clipboard.writeText(txt); ok = true; } catch { try { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch {} }
     b.textContent = ok ? "¡Copiado!" : "No se pudo copiar"; setTimeout(() => render(), 1500);
   } else if (b.dataset.enviar) {
-    if (vals.fila == null) { b.textContent = "Falta personas en fila"; setTimeout(() => render(), 1800); return; }
+    if (k === "citas" && !vals.conf) { b.textContent = "Primero confirma (8:45 pm)"; setTimeout(() => render(), 1800); return; }
+    if (k === "9" && vals.turnos == null) { b.textContent = "Falta turnos a dar hoy"; setTimeout(() => render(), 1800); return; }
+    if (k !== "citas" && vals.fila == null) { b.textContent = "Falta personas en fila"; setTimeout(() => render(), 1800); return; }
     await store.set(FECHA, `rep/${k}/enviado`, { t: Date.now(), por: role, cifras: vals });
   } else if (b.dataset.reabrir) {
     if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "¿Corregir? Toca otra vez"; setTimeout(() => render(), 3500); return; }
     await store.set(FECHA, `rep/${k}/enviado`, null);
+  }
+});
+
+/* ---------- reporte de 8:50 pm: confirmar datos reales ---------- */
+let desconfPend = false, desconfT = null;
+$("#repBox").addEventListener("click", async e => {
+  const cb = e.target.closest("[data-confirmar]");
+  if (cb) {
+    if (cb.disabled || nowMin() < CONFIRMA_MIN) return;
+    const card = cb.closest("details.rbox"), d = (DAY.rep || {}).citas || {}, L = citasLive();
+    const leer = rf => { const i = card.querySelector(`[data-rf="${rf}"]`); return i ? i.value.trim() : ""; };
+    const semReg = leer("semReg"), semAt = leer("semAt");
+    if (!esNumero(semReg)) { cb.textContent = "Falta citas SEMOVI registradas"; setTimeout(() => render(), 1800); return; }
+    if (!esNumero(semAt)) { cb.textContent = "Falta citas SEMOVI atendidas"; setTimeout(() => render(), 1800); return; }
+    const t = Date.now(), por = role || "";
+    const conf = { semReg: num(semReg), semAt: num(semAt), dnp: L.dnp, cancM: L.cancM, cancV: L.cancV, t, por };
+    // Final.html («Reporte Final») muestra las mismas citas: se guardan como corrección si difieren de la captura
+    const o = DAY.ofi || {};
+    const capReg = num(o.regSemovi), capAt = Object.values(o.llegadas || {}).filter(x => x.f === "semovi").length;
+    toast("Datos de las 8:50 confirmados · «Reporte Final» de Final.html actualizado");
+    await Promise.all([
+      store.set(FECHA, "rep/citas/semReg", conf.semReg),
+      store.set(FECHA, "rep/citas/semAt", conf.semAt),
+      store.set(FECHA, "rep/citas/conf", conf),
+      store.set(FECHA, "corr/m4-citas-reg", conf.semReg === capReg ? null : String(conf.semReg)),
+      store.set(FECHA, "corr/m4-citas-atendidas", conf.semAt === capAt ? null : String(conf.semAt))
+    ]);
+    return;
+  }
+  const dc = e.target.closest("[data-desconfirmar]");
+  if (dc) {
+    if (!desconfPend) { desconfPend = true; clearTimeout(desconfT); desconfT = setTimeout(() => { desconfPend = false; render(); }, 3500); return render(); }
+    desconfPend = false; clearTimeout(desconfT);
+    await store.set(FECHA, "rep/citas/conf", null);
   }
 });
 
@@ -2248,7 +2344,7 @@ function tickKey() {
   const n = now(), ch = n.getHours(), min = ch * 60 + n.getMinutes();
   const repKey = REPORTES.map(r => {
     const est = estadoReporte(r);
-    return est === "activo" ? `${r.k}:activo:${r.h * 60 - min}` : `${r.k}:${est}`;
+    return est === "activo" ? `${r.k}:activo:${repMin(r) - min}` : `${r.k}:${est}`;
   }).join("|");
   return (TAB === "turnos" || TAB === "dia") ? `${TAB}:${min}:${repKey}` : `${TAB}:${ch}:${repKey}`;
 }
